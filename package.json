@@ -37,6 +37,7 @@
         "fluid-primitives": "file:packages/fluid-primitives",
         "motion": "^14.7.1",
         "tailwindcss": "^4.1.13",
+        "vanilla-primitives": "file:npm-vendor/vanilla-primitives-0.0.1.tgz",
         "zbsearch": "^4.0.0",
         "zod": "^4.3.6"
     }
