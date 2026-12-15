@@ -137,10 +137,10 @@ Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrati
 
 - `hydrator.getElement(part)` is `hydrator.query(part)`, `getElements` is `queryAll`.
 - Part names are camelCase: `hydrator.query('nextTrigger')`.
-- `new ComponentHydrator(name, rootId, doc)` takes no `ids` argument. Inside a mount callback, `createHydrator()` builds one for you.
+- `ComponentHydrator` is `Hydrator`, and `new Hydrator(name, rootId, doc)` takes no `ids` argument. Its `rootId` is `id`. Inside a mount callback, `createHydrator()` builds one for you.
 - In a component class, use `this.hydrator.query()` in place of `this.getElement()`.
 
-See [ComponentHydrator](/docs/client-utilities/component-hydrator).
+See [Hydrator](/docs/client-utilities/hydrator).
 
 ### Call `init()` on every component
 

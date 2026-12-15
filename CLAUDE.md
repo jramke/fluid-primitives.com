@@ -118,7 +118,7 @@ packages/fluid-primitives/tests/
 
 - **Functional/Components/** - All component tests (Accordion, Checkbox, Dialog, etc.). These test the full integration: context logic → Fluid template → HTML output. This ensures the context is correct AND the template uses it correctly.
 - **Unit/** - Core infrastructure only (ComponentUtility, HydrationRegistry, TagAttributes, AbstractComponentContext). These are utilities/base classes not tied to specific components.
-- **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and the registration handshakes between components (Field and the primitives in it, Form and its Fields, the rows of a FieldArray), which are plain DOM events and attributes. Mirror the source path (`Client/Form/form.path.test.ts` for `Primitives/Form/src/form.path.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
+- **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and what Fluid adds to a Croquis component (its templates, the Extbase submit, a control PHP rendered in a Field). What Croquis does is tested there. Mirror the source path (`Client/Select/select.component.test.ts` for `Primitives/Select/Select.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
 - **Fixtures/\*.json** - contracts PHP and TypeScript both implement: `part-naming.json` (`data-<component>-<part>` attributes, scope keys; `Unit/ComponentRefUtilityTest` + `Client/hydration.test.ts`) and `list-collection.json` (the wire shape of a `ListCollection` and what it means; `Unit/ListCollectionTest` + `Client/list-collection.test.ts`). Both sides read the same vectors, so neither can drift. Add a vector there, not a second copy of the expectation.
 
 ### Running Tests
@@ -212,8 +212,8 @@ public function skipsPrimitivesNamespacesWhenExtractingBaseName(): void
 
 ## JSDoc for the public surface
 
-The API docs of the client utilities (`Client/src/lib`) and of the self-made machines
-(`Primitives/<Name>/src/*.machine.ts`) are generated from the TypeScript sources by
+The API docs of the client utilities (`Client/src/lib`) and of Croquis' own machines (Field, Form, Input, ...: the
+`*.machine.ts` of `@croquis/ui`, whose package ships its sources) are generated from the TypeScript sources by
 `packages/docs/scripts/generate-api-docs.mjs` into `Content/generated/` (committed). Rerun
 `docs:generate` after touching a JSDoc or a public signature - `docs:generate:check` fails otherwise.
 
@@ -298,35 +298,33 @@ import * as accordion from '@zag-js/accordion';
 import { Component, Machine, normalizeProps } from '../../Client';
 
 // Type-only imports when importing only types
-import type { FieldMachine } from '../Field/src/field.registry';
+import type { FieldContext } from '@croquis/ui';
 ```
 
 ### Component Class Pattern
 
-Each primitive extends `Component<Props, Api>`:
+The classes are those of [Croquis](https://github.com/jramke/croquis) (`@croquis/ui`, the repo next to this one),
+which renders the parts, paints them before they mount and mounts them. A primitive re-exports its class, or extends
+it for what is Fluid's own:
 
 ```typescript
-export class Accordion extends Component<accordion.Props, accordion.Api> {
-    static componentName = 'accordion'; // Required: lowercase component name. Not `name` - every
-    // class (even a subclass that redeclares nothing) gets its own auto-assigned
-    // Function.prototype.name, which would silently shadow an inherited `static name`.
+// nothing of Fluid's own
+export { Tabs } from '@croquis/ui/tabs';
 
-    initMachine(props: accordion.Props): Machine<any> {
-        return new Machine(accordion.machine, { ...defaultProps, ...props });
-    }
-
-    initApi() {
-        return accordion.connect(this.machine.service, normalizeProps);
-    }
-
-    render() {
-        // Hydrate DOM elements with state machine props
-        const rootEl = this.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-        // ... hydrate other elements
+// a default, a prop only Fluid has, an input PHP rendered
+export class Popover extends CroquisPopover {
+    transformProps(props: PopoverProps): PopoverProps {
+        return { ...props, positioning: { gutter: 6, ...props.positioning } };
     }
 }
 ```
+
+- What is not Fluid's own belongs in Croquis: the Field binding, the machines of Form, Field and Input, a fix around Zag.
+  Change it there, then vendor it again (`npm-vendor/`, see `.claude/plans/vanilla-primitives-migration.md`).
+- A getter argument of an item (`disabled`) goes through `ui:ref(item: {...})`, never back from the DOM.
+- A class without a Croquis counterpart extends `ZagComponent`, or `Component` when it renders its parts itself
+  (Pagination, Toaster). Both need `static componentName` (camelCase). Not `name`: every class gets its own
+  auto-assigned `Function.prototype.name`, which would silently shadow an inherited `static name`.
 
 `new Accordion(props)` only stores the props. `init()` runs `transformProps()` once - its result is
 `userProps` - then builds the hydrator, machine and api from it (`initHydrator()`, `initMachine()`,

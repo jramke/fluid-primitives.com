@@ -1,8 +1,8 @@
-# ComponentHydrator
+# Hydrator
 
 **Finds the parts of one component instance in the DOM.**
 
-A component without a state machine finds its parts with a `ComponentHydrator`. The server marks the parts with [`ui:ref`](/docs/core-concepts/hydration#content-marking-elements-for-hydration), the hydrator queries them by name.
+A component without a state machine finds its parts with a `Hydrator`. The server marks the parts with [`ui:ref`](/docs/core-concepts/hydration#content-marking-elements-for-hydration), the hydrator queries them by name.
 
 ## Usage
 
@@ -33,11 +33,11 @@ Every `Component` instance exposes its own hydrator as `instance.hydrator`, for 
 Outside a `mountAll` callback, create a hydrator with the component name and the root id. It takes the bare component name, without a namespace:
 
 ```typescript
-import { ComponentHydrator } from 'fluid-primitives';
+import { Hydrator } from 'fluid-primitives';
 
-const hydrator = new ComponentHydrator('productGallery', 'root-id-123');
+const hydrator = new Hydrator('productGallery', 'root-id-123');
 ```
 
-## ComponentHydrator
+## Hydrator
 
-{% component: "ui:apiReference", arguments: { "symbol": "ComponentHydrator" } %}
+{% component: "ui:apiReference", arguments: { "symbol": "Hydrator" } %}

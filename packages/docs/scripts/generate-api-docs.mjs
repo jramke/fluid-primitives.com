@@ -1,6 +1,7 @@
 // Derives the API docs data from the fluid-primitives sources with the TypeScript compiler API:
 //   generated/client-api.json       every export of Client/index.ts, keyed by export name
-//   generated/machines/<name>.json  per self-made machine (Primitives/<Name>/src/*.machine.ts), in the shape of
+//   generated/machines/<name>.json  per machine of Croquis' own (src/components/<name>/*.machine.ts of
+//                                   @croquis/ui, whose package ships its sources), in the shape of
 //                                   the @zag-js/docs data so ComponentPropsTable renders it unchanged
 // `--check` regenerates in memory and exits non-zero on any difference or warning instead of writing.
 import fs from 'node:fs';
@@ -13,6 +14,8 @@ const pkgRoot = path.resolve(docsRoot, '../fluid-primitives');
 const generatedRoot = path.join(docsRoot, 'Resources/Private/Content/generated');
 const clientIndex = path.join(pkgRoot, 'Resources/Private/Client/index.ts');
 const primitivesRoot = path.join(pkgRoot, 'Resources/Private/Primitives');
+// the component layer: its sources carry the JSDoc of what the library re-exports and of its machines
+const croquisRoot = path.resolve(docsRoot, '../../node_modules/@croquis/ui/src');
 const checkOnly = process.argv.includes('--check');
 
 const errors = [];
@@ -29,9 +32,27 @@ const config = ts.getParsedCommandLineOfConfigFile(
         },
     }
 );
+const machineDirs = fs
+    .readdirSync(path.join(croquisRoot, 'components'))
+    .map(name => path.join(croquisRoot, 'components', name))
+    .filter(dir => fs.existsSync(path.join(dir, `${path.basename(dir)}.machine.ts`)));
 const program = ts.createProgram(
-    config.fileNames.filter(file => !file.includes('/tests/')),
-    config.options
+    [
+        ...config.fileNames.filter(file => !file.includes('/tests/')),
+        ...machineDirs.flatMap(dir =>
+            ['', '.connect', '.anatomy'].map(suffix =>
+                path.join(dir, `${path.basename(dir)}${suffix}.ts`)
+            )
+        ),
+    ],
+    {
+        ...config.options,
+        paths: {
+            ...config.options.paths,
+            '@croquis/ui': [path.join(croquisRoot, 'index.ts')],
+            '@croquis/ui/*': [path.join(croquisRoot, 'components/*/*.ts')],
+        },
+    }
 );
 const checker = program.getTypeChecker();
 
@@ -55,7 +76,10 @@ const squash = text =>
 const textOf = node => squash(node.getText());
 const kebab = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 const pascal = name => name.charAt(0).toUpperCase() + name.slice(1);
-const isExternal = node => node.getSourceFile().fileName.includes('/node_modules/');
+const isExternal = node => {
+    const { fileName } = node.getSourceFile();
+    return fileName.includes('/node_modules/') && !fileName.includes('/@croquis/ui/src/');
+};
 
 const KNOWN_TAGS = new Set([
     'param',
@@ -469,7 +493,7 @@ function buildClientApi() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// self-made machines
+// Croquis' own machines
 
 // What every part of a stateful primitive renders the same way, so it needs no JSDoc of its own.
 const STANDARD_DATA_ATTRIBUTES = {
@@ -559,25 +583,35 @@ function describeDataAttribute(name, symbol, argument, owner) {
     return description;
 }
 
+// Fluid's own version of the props or the api of a component, e.g. the Extbase names of a Form
+function fluidType(name, suffix) {
+    const sourceFile = program.getSourceFile(path.join(primitivesRoot, name, `${name}.ts`));
+    const declaration = sourceFile?.statements.find(
+        statement => ts.isInterfaceDeclaration(statement) && statement.name.text === name + suffix
+    );
+    return declaration && checker.getTypeAtLocation(declaration);
+}
+
 function buildMachine(dir) {
-    const name = path.basename(dir);
-    const src = path.join(dir, 'src');
-    const component = findComponentClass(path.join(dir, `${name}.ts`));
+    const slug = path.basename(dir);
+    const name = pascal(slug.replace(/-([a-z])/g, (_, char) => char.toUpperCase()));
+    const component = findComponentClass(path.join(dir, `${slug}.ts`));
     if (!component) {
         errors.push(
-            `${name}: no component class with <Props, Api> type arguments found in ${name}.ts.`
+            `${name}: no component class with <Props, Api> type arguments found in ${slug}.ts.`
         );
         return null;
     }
     const heritage = component.heritageClauses
         .flatMap(clause => clause.types)
         .find(type => type.typeArguments?.length === 2);
-    const [propsType, apiType] = heritage.typeArguments.map(node =>
-        checker.getTypeFromTypeNode(node)
+    const [propsType, apiType] = heritage.typeArguments.map(
+        (node, index) =>
+            fluidType(name, index ? 'Api' : 'Props') ?? checker.getTypeFromTypeNode(node)
     );
 
-    const connectFile = program.getSourceFile(path.join(src, `${kebab(name)}.connect.ts`));
-    const anatomyFile = program.getSourceFile(path.join(src, `${kebab(name)}.anatomy.ts`));
+    const connectFile = program.getSourceFile(path.join(dir, `${slug}.connect.ts`));
+    const anatomyFile = program.getSourceFile(path.join(dir, `${slug}.anatomy.ts`));
     const anatomyParts = new Set(
         checker
             .getPropertiesOfType(
@@ -661,22 +695,14 @@ function buildMachine(dir) {
     }
 
     return {
-        file: `machines/${kebab(name)}.json`,
+        file: `machines/${slug}.json`,
         data: { api: { api, context }, dataAttributes },
     };
 }
 
 function buildMachines() {
-    const outputs = {};
-    for (const entry of fs.readdirSync(primitivesRoot, { withFileTypes: true })) {
-        const dir = path.join(primitivesRoot, entry.name);
-        if (!entry.isDirectory() || !fs.existsSync(path.join(dir, 'src'))) continue;
-        if (!fs.readdirSync(path.join(dir, 'src')).some(file => file.endsWith('.machine.ts')))
-            continue;
-        const machine = buildMachine(dir);
-        if (machine) outputs[machine.file] = machine.data;
-    }
-    return outputs;
+    const machines = machineDirs.map(buildMachine).filter(Boolean);
+    return Object.fromEntries(machines.map(({ file, data }) => [file, data]));
 }
 
 // ---------------------------------------------------------------------------------------------

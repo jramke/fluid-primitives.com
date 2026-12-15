@@ -25,8 +25,7 @@ class FileUploadWithCounter extends FileUpload {
      * on every accepted/rejected-files change (see Component.init()), which is also exactly when
      * new item clones need this filled in, so no separate wiring is needed beyond this loop.
      * query(part, itemEl) - scoped to one specific item - finds it despite there being one
-     * per rendered file: Template's clone-time restamping (see ComponentHydrator.restampValue())
-     * gives every ref'd element with an id a unique one per file, the same way itemName/
+     * per rendered file: `Template` gives every ref'd element with an id a unique one per file, the same way itemName/
      * itemSizeText/itemPreview already get theirs, so no special handling is needed here either.
      */
     private updateItemModifiedDates() {

@@ -77,7 +77,7 @@ Components added with `ui:add` already contain this line, with the path filled i
 
 ## Mounting on the client
 
-Your entry file mounts the components with [`mountAll`](/docs/client-utilities/mounting) and finds their parts with a [`ComponentHydrator`](/docs/client-utilities/component-hydrator).
+Your entry file mounts the components with [`mountAll`](/docs/client-utilities/mounting) and finds their parts with a [`Hydrator`](/docs/client-utilities/hydrator).
 
 ## The hydration registry
 
