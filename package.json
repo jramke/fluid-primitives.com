@@ -30,6 +30,7 @@
         "vite-plugin-typo3": "^2.1.0"
     },
     "dependencies": {
+        "@croquis/ui": "file:npm-vendor/croquis-ui-0.0.1.tgz",
         "@fontsource-variable/inter": "^5.2.6",
         "@tailwindcss/vite": "^4.1.13",
         "@videojs/html": "^10.2.0",
@@ -37,7 +38,6 @@
         "fluid-primitives": "file:packages/fluid-primitives",
         "motion": "^14.7.1",
         "tailwindcss": "^4.1.13",
-        "vanilla-primitives": "file:npm-vendor/vanilla-primitives-0.0.1.tgz",
         "zbsearch": "^4.0.0",
         "zod": "^4.3.6"
     }
