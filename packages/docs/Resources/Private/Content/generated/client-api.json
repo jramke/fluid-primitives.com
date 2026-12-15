@@ -196,7 +196,7 @@
                 "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.hydrator.query('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
             }
         ],
-        "declaration": "abstract class Component<Props extends BaseProps = any, Api = any> extends CroquisComponent<Props, Api>",
+        "declaration": "abstract class Component<Props extends BaseProps = any, Api = any> extends BaseComponent<Props, Api>",
         "constructorParams": [
             {
                 "name": "props",
@@ -261,7 +261,7 @@
     "ComponentHydrationData": {
         "kind": "type",
         "name": "ComponentHydrationData",
-        "summary": "The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`: Croquis' entry with the props Fluid writes.",
+        "summary": "The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`: The entry of html-primitives with the props Fluid writes.",
         "declaration": "type ComponentHydrationData = HydrationEntry & { props: { id: string; ids: { [key: string]: string }; [key: string]: unknown; }; }"
     },
     "ConverterMachineProps": {
@@ -720,7 +720,7 @@
     "getHydrationData": {
         "kind": "function",
         "name": "getHydrationData",
-        "summary": "The hydration data of a component, by root id, or of one instance. The record is the live one of Croquis: an entry added to it mounts like one from the server.",
+        "summary": "The hydration data of a component, by root id, or of one instance. The record is the live one of html-primitives: an entry added to it mounts like one from the server.",
         "signatures": [
             {
                 "signature": "getHydrationData(component: string): Record<string, HydrationEntry>",
@@ -1014,7 +1014,7 @@
     "Machine": {
         "kind": "class",
         "name": "Machine",
-        "summary": "The Zag machine runtime that components run on. It takes `Partial` props: the `id` that Zag requires is guaranteed at runtime by `Component.initHydrator()`.",
+        "summary": "The Zag machine runtime that components run on. It takes `Partial` props, as `splitProps()` returns them: `Component.build()` checks the `id` Zag requires.",
         "declaration": "class Machine<T extends MachineSchema> extends VanillaMachine<T>",
         "constructorParams": [
             {
@@ -1052,7 +1052,7 @@
     "mergeProps": {
         "kind": "external",
         "name": "mergeProps",
-        "package": "@croquis/ui"
+        "package": "html-primitives"
     },
     "mount": {
         "kind": "function",
@@ -1160,7 +1160,7 @@
     "normalizeProps": {
         "kind": "external",
         "name": "normalizeProps",
-        "package": "@croquis/ui"
+        "package": "html-primitives"
     },
     "PlaceholderValues": {
         "kind": "type",
@@ -1765,7 +1765,7 @@
                 "examples": [
                     {
                         "language": "astro",
-                        "code": "---\nconst tabs = Tabs.ssr(Astro.locals.croquis, { defaultValue: 'one' });\n---\n<div {...tabs.root()}>\n    <button {...tabs.trigger({ value: 'one' })}>One</button>\n</div>"
+                        "code": "---\nconst tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'one' });\n---\n<div {...tabs.root()}>\n    <button {...tabs.trigger({ value: 'one' })}>One</button>\n</div>"
                     }
                 ],
                 "signatures": [

@@ -1,7 +1,7 @@
 // Derives the API docs data from the fluid-primitives sources with the TypeScript compiler API:
 //   generated/client-api.json       every export of Client/index.ts, keyed by export name
-//   generated/machines/<name>.json  per machine of Croquis' own (src/components/<name>/*.machine.ts of
-//                                   @croquis/ui, whose package ships its sources), in the shape of
+//   generated/machines/<name>.json  per machine of html-primitives' own (src/components/<name>/*.machine.ts of
+//                                   html-primitives, whose package ships its sources), in the shape of
 //                                   the @zag-js/docs data so ComponentPropsTable renders it unchanged
 // `--check` regenerates in memory and exits non-zero on any difference or warning instead of writing.
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const generatedRoot = path.join(docsRoot, 'Resources/Private/Content/generated')
 const clientIndex = path.join(pkgRoot, 'Resources/Private/Client/index.ts');
 const primitivesRoot = path.join(pkgRoot, 'Resources/Private/Primitives');
 // the component layer: its sources carry the JSDoc of what the library re-exports and of its machines
-const croquisRoot = path.resolve(docsRoot, '../../node_modules/@croquis/ui/src');
+const htmlPrimitivesRoot = path.resolve(docsRoot, '../../node_modules/html-primitives/src');
 const checkOnly = process.argv.includes('--check');
 
 const errors = [];
@@ -33,8 +33,8 @@ const config = ts.getParsedCommandLineOfConfigFile(
     }
 );
 const machineDirs = fs
-    .readdirSync(path.join(croquisRoot, 'components'))
-    .map(name => path.join(croquisRoot, 'components', name))
+    .readdirSync(path.join(htmlPrimitivesRoot, 'components'))
+    .map(name => path.join(htmlPrimitivesRoot, 'components', name))
     .filter(dir => fs.existsSync(path.join(dir, `${path.basename(dir)}.machine.ts`)));
 const program = ts.createProgram(
     [
@@ -49,8 +49,8 @@ const program = ts.createProgram(
         ...config.options,
         paths: {
             ...config.options.paths,
-            '@croquis/ui': [path.join(croquisRoot, 'index.ts')],
-            '@croquis/ui/*': [path.join(croquisRoot, 'components/*/*.ts')],
+            'html-primitives': [path.join(htmlPrimitivesRoot, 'index.ts')],
+            'html-primitives/*': [path.join(htmlPrimitivesRoot, 'components/*/*.ts')],
         },
     }
 );
@@ -78,7 +78,7 @@ const kebab = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 const pascal = name => name.charAt(0).toUpperCase() + name.slice(1);
 const isExternal = node => {
     const { fileName } = node.getSourceFile();
-    return fileName.includes('/node_modules/') && !fileName.includes('/@croquis/ui/src/');
+    return fileName.includes('/node_modules/') && !fileName.includes('/html-primitives/src/');
 };
 
 const KNOWN_TAGS = new Set([
@@ -493,7 +493,7 @@ function buildClientApi() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Croquis' own machines
+// html-primitives' own machines
 
 // What every part of a stateful primitive renders the same way, so it needs no JSDoc of its own.
 const STANDARD_DATA_ATTRIBUTES = {
