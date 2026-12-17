@@ -1,20 +1,20 @@
 <ui:prop name="defaultValue" type="number" default="0" />
 
 <div class="flex gap-3 items-center">
-    <ui:button attributes="{ui:ref(name: 'dec', asArray: true)}">
+    <ui:button attributes="{ui:part(name: 'dec', asArray: true)}">
         Dec
     </ui:button>
-    <div class="text-bold text-3xl" {ui:ref(name: 'value' )}>
+    <div class="text-bold text-3xl" {ui:part(name: 'value' )}>
         {defaultValue}
     </div>
-    <ui:button attributes="{ui:ref(name: 'inc', asArray: true)}">
+    <ui:button attributes="{ui:part(name: 'inc', asArray: true)}">
         Inc
     </ui:button>
     <div>
-        <ui:button attributes="{ui:ref(name: 'start', asArray: true)}">
+        <ui:button attributes="{ui:part(name: 'start', asArray: true)}">
             Start
         </ui:button>
-        <ui:button attributes="{ui:ref(name: 'stop', asArray: true)}">
+        <ui:button attributes="{ui:part(name: 'stop', asArray: true)}">
             Stop
         </ui:button>
     </div>

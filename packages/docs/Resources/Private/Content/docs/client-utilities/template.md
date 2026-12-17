@@ -13,20 +13,20 @@ Declare the `<template>` with [`ui:template`](/docs/viewhelpers/template) inside
     <ui:template name="itemTemplate" context="combobox">
         <ui:combobox.item>
             <ui:combobox.itemText>
-                <span {ui:ref(name: 'title')}></span>
+                <span {ui:part(name: 'title')}></span>
             </ui:combobox.itemText>
         </ui:combobox.item>
     </ui:template>
 </ui:combobox.list>
 ```
 
-Then clone it from the component with its hydrator, fill it and insert it:
+Then clone it from the component with its markers, fill it and insert it:
 
 ```typescript
 import { Template } from 'fluid-primitives';
 
 for (const { value, title } of cities) {
-    const instance = new Template(combobox.hydrator, 'itemTemplate', { value });
+    const instance = new Template(combobox.markers, 'itemTemplate', { value });
 
     const titleEl = instance.query<HTMLElement>('title');
     if (titleEl) titleEl.textContent = title;

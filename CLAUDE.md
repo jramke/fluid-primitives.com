@@ -322,7 +322,7 @@ export class Popover extends BasePopover {
 
 - What is not Fluid's own belongs in html-primitives: the Field binding, the machines of Form, Field and Input, a fix around Zag.
   Change it there, then vendor it again (`npm-vendor/`, see `.claude/plans/vanilla-primitives-migration.md`).
-- A getter argument of an item (`disabled`) goes through `ui:ref(item: {...})`, never back from the DOM.
+- A getter argument of an item (`disabled`) goes through `ui:part(item: {...})`, never back from the DOM.
 - A class without a html-primitives counterpart extends `ZagComponent`, or `Component` when it renders its parts itself
   (Pagination, Toaster). Both need `static componentName` (camelCase). Not `name`: every class gets its own
   auto-assigned `Function.prototype.name`, which would silently shadow an inherited `static name`.
@@ -475,12 +475,12 @@ silently collapses to the default instead of testing truthiness. For that, cast 
 <ui:prop name="disabled" type="boolean" optional="{true}" client="{true}" />
 ```
 
-### Ref Pattern (for hydration)
+### Part Pattern (for hydration)
 
 ```html
 <div
     {f:if(condition: class, then: 'class="{class}"')}
-    {ui:ref(name: 'root', value: myOptionalValue, data: refData)}
+    {ui:part(name: 'root', value: myOptionalValue, data: refData)}
     {ui:attributes()}>
     <f:slot />
 </div>

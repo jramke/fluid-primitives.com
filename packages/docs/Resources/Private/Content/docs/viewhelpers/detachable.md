@@ -11,7 +11,7 @@ Lets a part render outside its root. Add it to the template of the part, and the
 ```html
 <ui:detachable />
 
-<button {ui:ref(name: 'trigger')} {ui:attributes()}>
+<button {ui:part(name: 'trigger')} {ui:attributes()}>
     <f:slot />
 </button>
 ```

@@ -15,7 +15,7 @@ Wraps markup in a `<template>` that the client clones for content the server doe
     <ui:combobox.list>
       <ui:template name="itemTemplate" context="combobox">
           <ui:combobox.item>
-              <span {ui:ref(name: 'title')}></span>
+              <span {ui:part(name: 'title')}></span>
           </ui:combobox.item>
       </ui:template>
     </ui:combobox.list>
@@ -23,7 +23,7 @@ Wraps markup in a `<template>` that the client clones for content the server doe
 </ui:combobox.root>
 ```
 
-Clone the template and fill its `ui:ref` parts with the [`Template`](/docs/client-utilities/template) client utility. Inside it, `ui:ref` works as in a component's own template, and components such as `ui:combobox.item` render as part of the template without extra props.
+Clone the template and fill its `ui:part` parts with the [`Template`](/docs/client-utilities/template) client utility. Inside it, `ui:part` works as in a component's own template, and components such as `ui:combobox.item` render as part of the template without extra props.
 
 `name` is the ref name of the `<template>` element: `itemTemplate` renders `data-combobox-item-template="{rootId}"`.
 
@@ -37,5 +37,5 @@ Clone the template and fill its `ui:ref` parts with the [`Template`](/docs/clien
 
 | Name | Type | Description | Required | Default |
 |------|------|-------------|----------|--------|
-| `name` | string | Ref name for the wrapping `&lt;template&gt;` element, camelCase (e.g. &quot;itemTemplate&quot;) like `ui:ref`&#039;s own `name` argument. | Yes | - |
+| `name` | string | Ref name for the wrapping `&lt;template&gt;` element, camelCase (e.g. &quot;itemTemplate&quot;) like `ui:part`&#039;s own `name` argument. | Yes | - |
 | `context` | string | camelCase base name of the enclosing component this template belongs to, e.g. &quot;fileUpload&quot;. Required when this ui:template is slot content passed into another component or sits in a plain Fluid template. Defaults to the active component when written directly inside a component&#039;s own template body. | No | '' |

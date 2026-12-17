@@ -19,7 +19,7 @@
                         <ui:input.input />
                     </ui:input.root>
                     <ui:field.helperText>
-                        Your initials would be <strong class="font-semibold text-foreground" aria-live="polite" data-url="{f:uri.action(action: 'initials')}" {ui:ref(name: 'initials', context: 'field')}>{user.initials}</strong>
+                        Your initials would be <strong class="font-semibold text-foreground" aria-live="polite" data-url="{f:uri.action(action: 'initials')}" {ui:part(name: 'initials', context: 'field')}>{user.initials}</strong>
                     </ui:field.helperText>
                     <ui:field.errorText />
                 </ui:field.root>

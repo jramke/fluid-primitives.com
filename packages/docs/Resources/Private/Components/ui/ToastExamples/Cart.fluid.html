@@ -1,7 +1,7 @@
 <ui:toaster rootId="cart-toaster" placement="{f:constant(name: 'Jramke\FluidPrimitives\Enum\ToastPlacement::Top')}">
     <ui:toaster.toastTemplate>
         <ui:toast.root class="items-center">
-            <img class="size-12 shrink-0 rounded-md" width="48" height="48" alt="" {ui:ref(name: 'image', context: 'toast' )} />
+            <img class="size-12 shrink-0 rounded-md" width="48" height="48" alt="" {ui:part(name: 'image', context: 'toast' )} />
             <ui:toast.content>
                 <ui:toast.title />
                 <ui:toast.description />
@@ -11,7 +11,7 @@
     </ui:toaster.toastTemplate>
 </ui:toaster>
 
-<div class="flex flex-wrap gap-2" {ui:ref(name: 'actions' )}>
+<div class="flex flex-wrap gap-2" {ui:part(name: 'actions' )}>
     <ui:button variant="secondary" data-name="Linen shirt" data-image="{f:uri.resource(path: 'EXT:docs/Resources/Public/Images/Products/linen-shirt.svg')}">Add linen shirt</ui:button>
     <ui:button variant="secondary" data-name="Canvas tote" data-image="{f:uri.resource(path: 'EXT:docs/Resources/Public/Images/Products/canvas-tote.svg')}">Add canvas tote</ui:button>
     <ui:button variant="secondary" data-name="Sunglasses" data-image="{f:uri.resource(path: 'EXT:docs/Resources/Public/Images/Products/sunglasses.svg')}">Add sunglasses</ui:button>

@@ -12,14 +12,14 @@
             <ui:collapsible.root>
                 <ui:collapsible.trigger class="group flex w-full cursor-pointer items-center justify-between gap-3 p-3 text-start font-medium">
                     <span class="flex min-w-0 items-center gap-3">
-                        <span class="relative grid size-7 shrink-0 place-items-center" {ui:ref(name: 'ring' )}>
+                        <span class="relative grid size-7 shrink-0 place-items-center" {ui:part(name: 'ring' )}>
                             <svg viewBox="0 0 36 36" class="absolute inset-0 -rotate-90" aria-hidden="true">
                                 <circle cx="18" cy="18" r="14" fill="none" stroke-width="2.5" class="stroke-border" />
                                 <circle cx="18" cy="18" r="14" fill="none" stroke-width="2.5" stroke-linecap="round" class="stroke-foreground transition-[stroke-dasharray] duration-300 [stroke-dasharray:calc(var(--progress,0)*87.96)_87.96]" />
                             </svg>
-                            <span class="text-[10px] font-semibold tabular-nums" {ui:ref(name: 'number' )}>-</span>
+                            <span class="text-[10px] font-semibold tabular-nums" {ui:part(name: 'number' )}>-</span>
                         </span>
-                        <span class="truncate" {ui:ref(name: 'label' )}>On this page</span>
+                        <span class="truncate" {ui:part(name: 'label' )}>On this page</span>
                     </span>
                     <ui:icon.chevronDown class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
                 </ui:collapsible.trigger>

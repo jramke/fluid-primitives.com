@@ -179,4 +179,4 @@ mountAll('ui:tooltip', ({ props }) => new Tooltip(props).init());
 
 - [Core Concepts](/docs/core-concepts) - Composition, context and hydration
 - [Components](/docs/components) - Browse available primitives
-- [ViewHelpers](/docs/viewhelpers) - Reference for `ui:prop`, `ui:ref`, and more
+- [ViewHelpers](/docs/viewhelpers) - Reference for `ui:prop`, `ui:part`, and more

@@ -19,21 +19,23 @@ TYPO3 14.1 deprecated registering global Fluid namespaces in `$GLOBALS['TYPO3_CO
 
 ## Templates
 
-### Name refs in camelCase
+### Mark parts with `ui:part`
 
-`ui:ref` names are camelCase, like part names everywhere else. The rendered attribute is `data-<component>-<part>` with the root id as its value:
+`ui:ref` is `ui:part`, with the same arguments: replace `ui:ref(` with `ui:part(`. The old name still works and logs a deprecation, it is removed in 2.0.
+
+Part names are camelCase, like everywhere else. The rendered attribute is `data-<component>-<part>` with the root id as its value:
 
 ```html
 <!-- 0.x -->
 <button {ui:ref(name: 'next-trigger')}>Next</button>
 
 <!-- 1.0, renders data-carousel-next-trigger="«rootId»" -->
-<button {ui:ref(name: 'nextTrigger')}>Next</button>
+<button {ui:part(name: 'nextTrigger')}>Next</button>
 ```
 
-`ui:ref` renders no `data-scope` and `data-part`. Update CSS that selects your own parts by those attributes: `[data-scope=carousel][data-part=container]` becomes `[data-carousel-container]`.
+`ui:part` renders no `data-scope` and `data-part`. Update CSS that selects your own parts by those attributes: `[data-scope=carousel][data-part=container]` becomes `[data-carousel-container]`.
 
-A per-item value goes into its own `value` argument, which also renders `data-value`: `{ui:ref(name: 'item', value: item.value, data: refData)}`. See [ui:ref](/docs/viewhelpers/ref).
+A per-item value goes into its own `value` argument, which also renders `data-value`: `{ui:part(name: 'item', value: item.value, data: refData)}`. See [ui:part](/docs/viewhelpers/part).
 
 ### Forward props with `as`
 
@@ -133,18 +135,18 @@ mountAll('ui:select', ({ props }) => new Select(props).init());
 
 Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrationData(...).props)`. The mount functions convert client props such as a Select `collection` into the objects the machine expects, and the raw hydration data fails with `findMany is not a function`. See [Mounting](/docs/client-utilities/mounting).
 
-### Find parts with the hydrator
+### Find parts with `part()` and `parts()`
 
-- `hydrator.getElement(part)` is `hydrator.query(part)`, `getElements` is `queryAll`.
-- Part names are camelCase: `hydrator.query('nextTrigger')`.
-- `ComponentHydrator` is `Hydrator`, and `new Hydrator(name, rootId, doc)` takes no `ids` argument. Its `rootId` is `id`. Inside a mount callback, `createHydrator()` builds one for you.
-- In a component class, use `this.hydrator.query()` in place of `this.getElement()`.
+- In a component class, `this.getElement(part)` is `this.part(part)`, `getElements` is `this.parts(part)`.
+- A mount callback gets `part` and `parts`: `mountAll('ui:gallery', ({ part }) => part('image'))`.
+- Part names are camelCase: `part('nextTrigger')`.
+- `ComponentHydrator` is `Markers`, on a component `this.markers`: `selector()`, `mark()` (was `stamp()`), `isPart()`. `new Markers(name, rootId, doc)` takes no `ids` argument, and its `rootId` is `id`. Pass `markers` to a `Template`.
 
-See [Hydrator](/docs/client-utilities/hydrator).
+See [Parts](/docs/client-utilities/parts).
 
 ### Call `init()` on every component
 
-The constructor stores the props, `init()` builds the hydrator, machine and api. Call `init()` before you read `api` or `hydrator`. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
+The constructor stores the props, `init()` builds the markers, machine and api. Call `init()` before you read `api` or `markers`. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
 
 ## PHP
 

@@ -62,7 +62,7 @@
                 </a>
             </f:for>
         </div>
-        <div class="md:hidden flex px-4 w-full items-center justify-between" {ui:ref(name: 'mainnav' )}>
+        <div class="md:hidden flex px-4 w-full items-center justify-between" {ui:part(name: 'mainnav' )}>
             <f:render section="mainlink" arguments="{class: '**:[span]:sr-only'}" />
             <primitives:dialog.root autoMount="{false}" rootId="nav-drawer-{rootId}">
                 <primitives:dialog.trigger asChild="{true}">

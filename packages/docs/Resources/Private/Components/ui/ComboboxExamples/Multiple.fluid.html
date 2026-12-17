@@ -20,8 +20,8 @@
     as="collection" />
 
 <ui:combobox.root collection="{collection}" multiple="{true}" name="destinations[]" autoMount="{false}" rootId="multiple-example">
-    <ul {ui:ref(name: 'selectedValuesWrapper' , context: 'combobox' )} role="list" aria-label="Selected values" class="flex items-center gap-2 flex-wrap mb-1">
-        <div {ui:ref(name: 'emptyValuesText' , context: 'combobox' )} role="presentation" class="text-sm text-muted-foreground italic">Nothing selected</div>
+    <ul {ui:part(name: 'selectedValuesWrapper' , context: 'combobox' )} role="list" aria-label="Selected values" class="flex items-center gap-2 flex-wrap mb-1">
+        <div {ui:part(name: 'emptyValuesText' , context: 'combobox' )} role="presentation" class="text-sm text-muted-foreground italic">Nothing selected</div>
         <ui:template name="selectedValue" context="combobox">
             <li class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 bg-secondary text-secondary-foreground rounded-full"></li>
         </ui:template>

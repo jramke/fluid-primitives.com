@@ -37,14 +37,14 @@
         " />
         <primitives:dialog.positioner class="fixed inset-y-0 left-0 z-(--layer-index,0) grid w-screen place-items-center p-6">
             <primitives:dialog.content class="group/dialog w-full max-w-xs outline-none transition-[display] duration-300 transition-discrete">
-                <div {ui:ref(name: 'slot' )}></div>
-                <div {ui:ref(name: 'extras' )} class="
+                <div {ui:part(name: 'slot' )}></div>
+                <div {ui:part(name: 'extras' )} class="
                     grid gap-4 pt-2
                     transition-opacity delay-100 duration-300 ease-out starting:opacity-0 starting:blur-xs
                     group-data-[state=closed]/dialog:opacity-0 group-data-[state=closed]/dialog:delay-0 group-data-[state=closed]/dialog:duration-100 group-data-[state=closed]/dialog:blur-xs
                 ">
                     <ui:dialog.description asChild="{true}">
-                        <p {ui:ref(name: 'description' )} class="text-sm text-muted-foreground"></p>
+                        <p {ui:part(name: 'description' )} class="text-sm text-muted-foreground"></p>
                     </ui:dialog.description>
                     <ui:dialog.close asChild="{true}">
                         <ui:button>Close</ui:button>

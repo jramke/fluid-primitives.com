@@ -11,7 +11,7 @@
             <div class="flex w-full items-center justify-between">
                 <ui:input.label>Search</ui:input.label>
                 <f:comment>Shows while the input has text, NewsFilters.entry.ts empties it and submits</f:comment>
-                <button type="button" aria-label="Clear the search" class="{clearClass} group-has-[input:placeholder-shown]/search:hidden" {ui:ref(name: 'clear', context: 'input')}>Clear</button>
+                <button type="button" aria-label="Clear the search" class="{clearClass} group-has-[input:placeholder-shown]/search:hidden" {ui:part(name: 'clear', context: 'input')}>Clear</button>
             </div>
             <ui:input.input class="[&::-webkit-search-cancel-button]:appearance-none" />
         </ui:input.root>
@@ -62,7 +62,7 @@
                 <primitives:datePicker.trigger
                     aria-labelledby="{dateLabelId} {dateTextId}"
                     class="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <span id="{dateTextId}" class="truncate data-[empty]:text-muted-foreground" {f:if(condition: period, else: 'data-empty')} {ui:ref(name: 'periodText', context: 'datePicker')}>
+                    <span id="{dateTextId}" class="truncate data-[empty]:text-muted-foreground" {f:if(condition: period, else: 'data-empty')} {ui:part(name: 'periodText', context: 'datePicker')}>
                         <f:if condition="{period}">
                             <f:then>{period.0 -> f:format.date(pattern: 'MMM d, y')}<f:if condition="{period.1} && {period.1} != {period.0}"> – {period.1 -> f:format.date(pattern: 'MMM d, y')}</f:if></f:then>
                             <f:else>Any date</f:else>
@@ -99,8 +99,8 @@
                     <ui:datePicker.presetTrigger value="{f:constant(name: 'Jramke\FluidPrimitives\Enum\DatePickerRangePreset::ThisYear')}">This year</ui:datePicker.presetTrigger>
                 </div>
             </ui:datePicker.content>
-            <input type="hidden" name="tx_news_pi1[search][minimumDate]" value="{period.0}" {ui:ref(name: 'periodStart', context: 'datePicker')} />
-            <input type="hidden" name="tx_news_pi1[search][maximumDate]" value="{period.1}" {ui:ref(name: 'periodEnd', context: 'datePicker')} />
+            <input type="hidden" name="tx_news_pi1[search][minimumDate]" value="{period.0}" {ui:part(name: 'periodStart', context: 'datePicker')} />
+            <input type="hidden" name="tx_news_pi1[search][maximumDate]" value="{period.1}" {ui:part(name: 'periodEnd', context: 'datePicker')} />
         </ui:datePicker.root>
     </div>
 

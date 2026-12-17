@@ -69,17 +69,17 @@
     - docs/viewhelpers/fileUploadDeleteCheckbox
     - docs/viewhelpers/id
     - docs/viewhelpers/listCollection
+    - docs/viewhelpers/part
     - docs/viewhelpers/portal
     - docs/viewhelpers/portalContainer
     - docs/viewhelpers/prop
-    - docs/viewhelpers/ref
     - docs/viewhelpers/template
     - docs/viewhelpers/useProps
 
 - group: Client Utilities
   items:
     - docs/client-utilities/mounting
-    - docs/client-utilities/hydrator
+    - docs/client-utilities/parts
     - docs/client-utilities/extbase
     - docs/client-utilities/delayed-indicator
     - docs/client-utilities/async-list

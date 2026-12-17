@@ -5,17 +5,17 @@ Hydration is the process of making server-rendered HTML interactive on the clien
 ## How it works
 
 1. **Server renders HTML.** Components output complete markup with data attributes
-2. **Props are collected.** Every component with a `ui:ref`, a client prop or `<ui:exposeToClient />` adds its data to a hydration registry
+2. **Props are collected.** Every component with a `ui:part`, a client prop or `<ui:exposeToClient />` adds its data to a hydration registry
 3. **Script tag is injected.** The registry is serialized into an inline `<script>` in the document head
 4. **Client initializes.** Your entry file [mounts](/docs/client-utilities/mounting) the component: JavaScript reads the props and attaches behavior
 
 ## Marking elements for hydration
 
-Add `ui:ref` to every element the client needs to find:
+Add `ui:part` to every element the client needs to find:
 
 ```html
 <!-- ProductGallery/Thumbnail.html -->
-<button {ui:ref(name: 'myThumbnail')}>
+<button {ui:part(name: 'myThumbnail')}>
     <f:slot />
 </button>
 ```
@@ -26,16 +26,16 @@ This outputs:
 <button data-product-gallery-my-thumbnail="[rootId]">Front view</button>
 ```
 
-The attribute follows the convention of Zag.js for its own parts, `data-<component>-<part>="<rootId>"`. The client finds the element with `hydrator.query('myThumbnail')`, and CSS targets it with `[data-product-gallery-my-thumbnail]`. Zag.js adds the ids that ARIA links need when the component hydrates.
+The attribute follows the convention of Zag.js for its own parts, `data-<component>-<part>="<rootId>"`. The client finds the element with `part('myThumbnail')`, and CSS targets it with `[data-product-gallery-my-thumbnail]`. Zag.js adds the ids that ARIA links need when the component hydrates.
 
 ### Repeated parts
 
-A part can appear several times in one instance, like the close buttons in the header and the footer of a dialog. Each occurrence carries the same attribute, and `hydrator.queryAll('closeTrigger')` returns all of them.
+A part can appear several times in one instance, like the close buttons in the header and the footer of a dialog. Each occurrence carries the same attribute, and `parts('closeTrigger')` returns all of them.
 
 A part that repeats per item, such as an accordion item or a tab trigger, takes a `value`. It renders `data-value` too, which tells the client the items apart:
 
 ```html
-<div {ui:ref(name: 'item', value: item.value)}>...</div>
+<div {ui:part(name: 'item', value: item.value)}>...</div>
 <!-- <div data-accordion-item="[rootId]" data-value="a">...</div> -->
 ```
 
@@ -50,7 +50,7 @@ When a part needs a specific id, declare it in the `ids` prop on the component's
 <ui:lightbox ids="{content: 'lightbox-content'}" />
 ```
 
-The keys are part names. `ui:ref` renders the id on the server, and the same map goes to the client, so the server-rendered id, the client lookup and the Zag.js machine agree. An `id` attribute on the element that carries `ui:ref` is unknown to the client, and Zag.js replaces it when it hydrates the part. `ids` applies to parts without a `value`.
+The keys are part names. `ui:part` renders the id on the server, and the same map goes to the client, so the server-rendered id, the client lookup and the Zag.js machine agree. An `id` attribute on the element that carries `ui:part` is unknown to the client, and Zag.js replaces it when it hydrates the part. `ids` applies to parts without a `value`.
 
 ## Loading scripts per component
 
@@ -77,7 +77,7 @@ Components added with `ui:add` already contain this line, with the path filled i
 
 ## Mounting on the client
 
-Your entry file mounts the components with [`mountAll`](/docs/client-utilities/mounting) and finds their parts with a [`Hydrator`](/docs/client-utilities/hydrator).
+Your entry file mounts the components with [`mountAll`](/docs/client-utilities/mounting) and finds their parts with [`part()` and `parts()`](/docs/client-utilities/parts).
 
 ## The hydration registry
 
@@ -99,7 +99,7 @@ The page carries its hydration data in two `<script type="application/json">` bl
 </script>
 ```
 
-`items` are the arguments of single items, such as a disabled one, by their value: what a part passes with `ui:ref(item: {disabled: disabled})`. `"autoMount": false` is there for a root rendered with `autoMount="{false}"`.
+`items` are the arguments of single items, such as a disabled one, by their value: what a part passes with `ui:part(item: {disabled: disabled})`. `"autoMount": false` is there for a root rendered with `autoMount="{false}"`.
 
 The second block is Fluid's own, with the globals and the components inside of templates:
 

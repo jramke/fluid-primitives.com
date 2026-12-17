@@ -1,21 +1,19 @@
-# Hydrator
+# Parts
 
-**Finds the parts of one component instance in the DOM.**
+**Find the parts of one component instance in the DOM.**
 
-A component without a state machine finds its parts with a `Hydrator`. The server marks the parts with [`ui:ref`](/docs/core-concepts/hydration#content-marking-elements-for-hydration), the hydrator queries them by name.
+The server marks the parts with [`ui:part`](/docs/viewhelpers/part), the client finds them by name with `part()` and `parts()`.
 
 ## Usage
 
-The `mountAll` callback hands you `createHydrator`, which returns a hydrator scoped to the current instance:
+The `mountAll` callback hands you `part` and `parts` for the current instance:
 
 ```typescript
 import { mountAll } from 'fluid-primitives';
 
-mountAll('ui:productGallery', ({ createHydrator }) => {
-    const hydrator = createHydrator();
-
-    const thumbnails = hydrator.queryAll<HTMLButtonElement>('thumbnail');
-    const image = hydrator.query<HTMLImageElement>('image');
+mountAll('ui:productGallery', ({ part, parts }) => {
+    const thumbnails = parts<HTMLButtonElement>('thumbnail');
+    const image = part<HTMLImageElement>('image');
     if (!image) return;
 
     thumbnails.forEach(thumbnail => {
@@ -26,18 +24,21 @@ mountAll('ui:productGallery', ({ createHydrator }) => {
 });
 ```
 
-`query()` returns the first matching element or `null`, `queryAll()` every match. Both search the whole document, so content that was portaled elsewhere is found too. Pass an element as the second argument to narrow the search to it.
+`part()` returns the first matching element or `null`, `parts()` every match. Both search the whole document, so content that was portaled elsewhere is found too. Pass an element as the second argument to narrow the search to it.
 
-Every `Component` instance exposes its own hydrator as `instance.hydrator`, for example `combobox.hydrator.query('list')`. Mark an element you create on the client like `ui:ref` does with `hydrator.stamp(el, 'part', value?)`.
+Every `Component` instance has the same two methods, for example `combobox.part('list')`.
 
-Outside a `mountAll` callback, create a hydrator with the component name and the root id. It takes the bare component name, without a namespace:
+## Markers
+
+What goes beyond finding is on `markers`: `this.markers` in a component, `markers` in a `mountAll` callback. Mark an element you create on the client like `ui:part` does with `markers.mark(el, 'part', value?)`, and pass `markers` to a [`Template`](/docs/client-utilities/template).
+
+Outside a `mountAll` callback, create the markers with the component name and the root id. They take the bare component name, without a namespace:
 
 ```typescript
-import { Hydrator } from 'fluid-primitives';
+import { Markers } from 'fluid-primitives';
 
-const hydrator = new Hydrator('productGallery', 'root-id-123');
+const gallery = new Markers('productGallery', 'root-id-123');
+gallery.part('image');
 ```
 
-## Hydrator
-
-{% component: "ui:apiReference", arguments: { "symbol": "Hydrator" } %}
+{% component: "ui:apiReference", arguments: { "symbol": "Markers" } %}

@@ -6,7 +6,7 @@
         <ui:toggleGroup.item value="list">List</ui:toggleGroup.item>
     </ui:toggleGroup.root>
 
-    <ul {ui:ref(name: 'products')} data-view="grid" class="group/products grid grid-cols-3 gap-4 data-[view=list]:grid-cols-1 data-[view=list]:gap-3">
+    <ul {ui:part(name: 'products')} data-view="grid" class="group/products grid grid-cols-3 gap-4 data-[view=list]:grid-cols-1 data-[view=list]:gap-3">
         <f:for each="{products}" as="product">
             <li data-layout class="flex flex-col gap-2 group-data-[view=list]/products:flex-row group-data-[view=list]/products:items-center group-data-[view=list]/products:gap-3">
                 <div data-layout class="aspect-square w-full rounded-lg bg-muted group-data-[view=list]/products:size-12 group-data-[view=list]/products:w-12"></div>

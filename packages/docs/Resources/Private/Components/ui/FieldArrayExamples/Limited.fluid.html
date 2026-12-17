@@ -54,7 +54,7 @@
         <ui:fieldArray.emptyState>No people added yet.</ui:fieldArray.emptyState>
     </ui:fieldArray.itemGroup>
 
-    <div {ui:ref(name: 'status', context: 'fieldArray')} class="text-sm text-muted-foreground">{peopleCount} of {maxPeople} added ({maxPeople - peopleCount} remaining)</div>
+    <div {ui:part(name: 'status', context: 'fieldArray')} class="text-sm text-muted-foreground">{peopleCount} of {maxPeople} added ({maxPeople - peopleCount} remaining)</div>
 
     <ui:fieldArray.addTrigger asChild="{true}">
         <ui:button variant="secondary">Add person</ui:button>
