@@ -147,7 +147,7 @@ class CommandMenu {
                 onOpenChange: details => {
                     if (details.open) {
                         requestAnimationFrame(() => {
-                            this.combobox.hydrator.query<HTMLInputElement>('input')?.focus();
+                            this.combobox.part<HTMLInputElement>('input')?.focus();
                         });
                     } else {
                         this.combobox.api.setInputValue('');
@@ -165,12 +165,12 @@ class CommandMenu {
     }
 
     setStatus(text: string) {
-        const el = this.combobox.hydrator.query<HTMLElement>('statusText');
+        const el = this.combobox.part<HTMLElement>('statusText');
         if (el) el.textContent = text;
     }
 
     updateItems(items: SearchResultItem[]) {
-        const listEl = this.combobox.hydrator.query<HTMLElement>('list');
+        const listEl = this.combobox.part<HTMLElement>('list');
         if (!listEl) return;
 
         this.insertedGroups.forEach(el => el.remove());
@@ -187,21 +187,21 @@ class CommandMenu {
             // The group's own key doubles as its restamp value - stable and unique per group
             // (unlike a random uid()), and what Combobox's own render() needs to correctly link
             // each group's content/label pair via id/aria-labelledby (spreadPropsByValue('itemGroup', ...)).
-            const group = new Template(this.combobox.hydrator, 'groupTemplate', {
+            const group = new Template(this.combobox.markers, 'groupTemplate', {
                 value: groupName,
             });
 
-            const labelEl = group.query<HTMLElement>('group-label');
+            const labelEl = group.part<HTMLElement>('group-label');
             if (labelEl) labelEl.textContent = groupName;
 
             for (const { value, title, trail } of groupItems) {
-                const item = new Template(this.combobox.hydrator, 'itemTemplate', { value });
-                const titleEl = item.query<HTMLElement>('title');
+                const item = new Template(this.combobox.markers, 'itemTemplate', { value });
+                const titleEl = item.part<HTMLElement>('title');
                 titleEl?.replaceChildren(
                     ...(trail ?? [title]).flatMap((part, i) =>
                         i === 0
                             ? [part]
-                            : [new Template(this.combobox.hydrator, 'separatorTemplate').root, part]
+                            : [new Template(this.combobox.markers, 'separatorTemplate').root, part]
                     )
                 );
                 group.root.appendChild(item);

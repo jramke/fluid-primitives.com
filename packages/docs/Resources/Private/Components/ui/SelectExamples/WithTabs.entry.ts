@@ -21,8 +21,8 @@ mount('ui:select', 'select-with-tabs', ({ props }) => {
     const source = select.api.collection;
 
     function showCategory(tabs: Tabs, category: string) {
-        const panel = tabs.hydrator.queryAll('content').find(el => el.dataset.value === category);
-        const listEl = select.hydrator.query('list');
+        const panel = tabs.parts('content').find(el => el.dataset.value === category);
+        const listEl = select.part('list');
         if (panel && listEl) panel.append(listEl);
         tabs.api.syncTabIndex();
 
@@ -32,7 +32,7 @@ mount('ui:select', 'select-with-tabs', ({ props }) => {
                 : source.filter((_itemString, _index, item) => item.category === category);
 
         select.updateProps({ collection });
-        select.hydrator.queryAll('item').forEach(itemEl => {
+        select.parts('item').forEach(itemEl => {
             itemEl.hidden = !collection.has(itemEl.dataset.value ?? null);
         });
     }

@@ -1,9 +1,8 @@
 import { mount, mountAll } from 'fluid-primitives';
 import { Button } from 'fluid-primitives/button';
 
-mountAll('ui:buttonExamples.backupCard', ({ props, createHydrator }) => {
-    const h = createHydrator();
-    const statusEl = h.query('status');
+mountAll('ui:buttonExamples.backupCard', ({ props, markers }) => {
+    const statusEl = markers.part('status');
 
     const button = mount('ui:button', `${props.id}-action`, ({ props }) => {
         const button = new Button(props);

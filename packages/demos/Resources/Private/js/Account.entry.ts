@@ -4,7 +4,7 @@ import { Field } from 'fluid-primitives/field';
 // "Your initials would be": the server makes them, with the same function as for the user menu
 mount('ui:field', 'account-name', ({ props }) => {
     const field = new Field(props).init();
-    const initials = field.hydrator.query<HTMLElement>('initials');
+    const initials = field.part<HTMLElement>('initials');
     let request: AbortController | undefined;
     let typing: ReturnType<typeof setTimeout> | undefined;
 
@@ -24,7 +24,7 @@ mount('ui:field', 'account-name', ({ props }) => {
         }
     }
 
-    field.hydrator.query('root')?.addEventListener('input', event => {
+    field.part('root')?.addEventListener('input', event => {
         const name = (event.target as HTMLInputElement).value;
         clearTimeout(typing);
         typing = setTimeout(() => preview(name), 300);

@@ -193,7 +193,7 @@
         "examples": [
             {
                 "language": "typescript",
-                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.hydrator.query('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
+                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.part('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
             }
         ],
         "declaration": "abstract class Component<Props extends BaseProps = any, Api = any> extends BaseComponent<Props, Api>",
@@ -777,196 +777,6 @@
             }
         ]
     },
-    "Hydrator": {
-        "kind": "class",
-        "name": "Hydrator",
-        "summary": "Finds the parts of one instance. Every part carries `data-<component>-<part>=\"<id>\"`, so a lookup searches the whole document by default, which also finds content that sits away from the root. A component has one as `this.hydrator`, a `mountAll()` callback gets one from `createHydrator()`.",
-        "examples": [
-            {
-                "language": "ts",
-                "code": "mountAll('rowList', ({ createHydrator }) => {\n    const parts = createHydrator();\n    parts.query('trigger')?.addEventListener('click', () => …);\n});"
-            }
-        ],
-        "declaration": "class Hydrator",
-        "constructorParams": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The camelCase name of the component, e.g. `toggleGroup`."
-            },
-            {
-                "name": "id",
-                "type": "string",
-                "description": "The `id` of the instance."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "optional": true,
-                "description": "The document to search. The global `document` by default."
-            }
-        ],
-        "properties": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The camelCase name of the component, e.g. `toggleGroup`."
-            },
-            {
-                "name": "id",
-                "type": "string",
-                "description": "The `id` of the instance."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "readonly": true,
-                "description": "The document the parts are searched in."
-            }
-        ],
-        "methods": [
-            {
-                "name": "attr",
-                "summary": "The attribute that marks `part`, e.g. `data-toggle-group-item`.",
-                "signatures": [
-                    {
-                        "signature": "attr(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "attr()"
-            },
-            {
-                "name": "selector",
-                "summary": "The CSS selector of every element of `part` that belongs to this instance.",
-                "signatures": [
-                    {
-                        "signature": "selector(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "selector()"
-            },
-            {
-                "name": "query",
-                "summary": "The first element of `part`.",
-                "signatures": [
-                    {
-                        "signature": "query<T extends Element = HTMLElement>(part: string, parent?: ParentNode): T | null",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The camelCase name of the part, e.g. `itemTrigger`."
-                            },
-                            {
-                                "name": "parent",
-                                "type": "ParentNode",
-                                "optional": true,
-                                "default": "this.doc",
-                                "description": "Where to search, the whole document by default."
-                            }
-                        ],
-                        "returns": {
-                            "type": "T | null"
-                        }
-                    }
-                ],
-                "title": "query()"
-            },
-            {
-                "name": "queryAll",
-                "summary": "Every element of `part`, see `query()`.",
-                "signatures": [
-                    {
-                        "signature": "queryAll<T extends Element = HTMLElement>(part: string, parent?: ParentNode): T[]",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            },
-                            {
-                                "name": "parent",
-                                "type": "ParentNode",
-                                "optional": true,
-                                "default": "this.doc"
-                            }
-                        ],
-                        "returns": {
-                            "type": "T[]"
-                        }
-                    }
-                ],
-                "title": "queryAll()"
-            },
-            {
-                "name": "stamp",
-                "summary": "Marks an element as `part` of this instance, for an element created in the browser.",
-                "signatures": [
-                    {
-                        "signature": "stamp(element: Element, part: string, value?: string): void",
-                        "params": [
-                            {
-                                "name": "element",
-                                "type": "Element",
-                                "description": "The element to mark."
-                            },
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The camelCase name of the part."
-                            },
-                            {
-                                "name": "value",
-                                "type": "string",
-                                "optional": true,
-                                "description": "Sets `data-value`, for a part that exists once per item."
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "stamp()"
-            },
-            {
-                "name": "isPart",
-                "summary": "Whether `el` is a part of this instance, not one of another component it also belongs to.",
-                "signatures": [
-                    {
-                        "signature": "isPart(el: Element): boolean",
-                        "params": [
-                            {
-                                "name": "el",
-                                "type": "Element"
-                            }
-                        ],
-                        "returns": {
-                            "type": "boolean"
-                        }
-                    }
-                ],
-                "title": "isPart()"
-            }
-        ]
-    },
     "inject": {
         "kind": "function",
         "name": "inject",
@@ -1046,6 +856,196 @@
                     }
                 ],
                 "title": "updateProps()"
+            }
+        ]
+    },
+    "Markers": {
+        "kind": "class",
+        "name": "Markers",
+        "summary": "The markers of one instance: every part carries `data-<component>-<part>=\"<id>\"`. `part()` and `parts()` find elements by it, anywhere in the document by default, which also finds content that sits away from the root. A component has `part()` and `parts()` itself and this object as `this.markers`; a `mountAll()` callback gets `part`, `parts` and `markers`.",
+        "examples": [
+            {
+                "language": "ts",
+                "code": "const sidebar = new Markers('scrollArea', 'sidebar');\nsidebar.part('viewport')?.scrollTo({ top: 0 });"
+            }
+        ],
+        "declaration": "class Markers",
+        "constructorParams": [
+            {
+                "name": "componentName",
+                "type": "string",
+                "description": "The camelCase name of the component, e.g. `toggleGroup`."
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "description": "The `id` of the instance."
+            },
+            {
+                "name": "doc",
+                "type": "Document",
+                "optional": true,
+                "description": "The document to search. The global `document` by default."
+            }
+        ],
+        "properties": [
+            {
+                "name": "componentName",
+                "type": "string",
+                "description": "The camelCase name of the component, e.g. `toggleGroup`."
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "description": "The `id` of the instance."
+            },
+            {
+                "name": "doc",
+                "type": "Document",
+                "readonly": true,
+                "description": "The document the parts are searched in."
+            }
+        ],
+        "methods": [
+            {
+                "name": "attr",
+                "summary": "The attribute that marks `part`, e.g. `data-toggle-group-item`.",
+                "signatures": [
+                    {
+                        "signature": "attr(part: string): string",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            }
+                        ],
+                        "returns": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "title": "attr()"
+            },
+            {
+                "name": "selector",
+                "summary": "The CSS selector of every element of `part` that belongs to this instance.",
+                "signatures": [
+                    {
+                        "signature": "selector(part: string): string",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            }
+                        ],
+                        "returns": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "title": "selector()"
+            },
+            {
+                "name": "part",
+                "summary": "The first element of `part`.",
+                "signatures": [
+                    {
+                        "signature": "part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null",
+                        "params": [
+                            {
+                                "name": "name",
+                                "type": "string",
+                                "description": "The camelCase name of the part, e.g. `itemTrigger`."
+                            },
+                            {
+                                "name": "parent",
+                                "type": "ParentNode",
+                                "optional": true,
+                                "default": "this.doc",
+                                "description": "Where to search, the whole document by default."
+                            }
+                        ],
+                        "returns": {
+                            "type": "T | null"
+                        }
+                    }
+                ],
+                "title": "part()"
+            },
+            {
+                "name": "parts",
+                "summary": "Every element of `part`, see `part()`.",
+                "signatures": [
+                    {
+                        "signature": "parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[]",
+                        "params": [
+                            {
+                                "name": "name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "parent",
+                                "type": "ParentNode",
+                                "optional": true,
+                                "default": "this.doc"
+                            }
+                        ],
+                        "returns": {
+                            "type": "T[]"
+                        }
+                    }
+                ],
+                "title": "parts()"
+            },
+            {
+                "name": "mark",
+                "summary": "Marks an element as `part` of this instance, for an element created in the browser.",
+                "signatures": [
+                    {
+                        "signature": "mark(element: Element, part: string, value?: string): void",
+                        "params": [
+                            {
+                                "name": "element",
+                                "type": "Element",
+                                "description": "The element to mark."
+                            },
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The camelCase name of the part."
+                            },
+                            {
+                                "name": "value",
+                                "type": "string",
+                                "optional": true,
+                                "description": "Sets `data-value`, for a part that exists once per item."
+                            }
+                        ],
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "mark()"
+            },
+            {
+                "name": "isPart",
+                "summary": "Whether `el` is a part of this instance, not one of another component it also belongs to.",
+                "signatures": [
+                    {
+                        "signature": "isPart(el: Element): boolean",
+                        "params": [
+                            {
+                                "name": "el",
+                                "type": "Element"
+                            }
+                        ],
+                        "returns": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "title": "isPart()"
             }
         ]
     },
@@ -1153,7 +1153,7 @@
             {
                 "name": "id",
                 "type": "string",
-                "description": "Its bare root id, without a namespace prefix: the `id` of its `Hydrator`."
+                "description": "Its bare root id, without a namespace prefix: the `id` of its `Markers`."
             }
         ]
     },
@@ -1372,9 +1372,9 @@
         "declaration": "class Template extends DocumentFragment",
         "constructorParams": [
             {
-                "name": "hydrator",
-                "type": "Hydrator",
-                "description": "The hydrator of the component that owns the `<template>`."
+                "name": "markers",
+                "type": "Markers",
+                "description": "The markers of the component that owns the `<template>`: its `markers`."
             },
             {
                 "name": "part",
@@ -1399,11 +1399,11 @@
         ],
         "methods": [
             {
-                "name": "query",
+                "name": "part",
                 "summary": "Finds the first element of `part` inside the clone.",
                 "signatures": [
                     {
-                        "signature": "query<T extends Element = HTMLElement>(part: string): T | null",
+                        "signature": "part<T extends Element = HTMLElement>(part: string): T | null",
                         "params": [
                             {
                                 "name": "part",
@@ -1415,14 +1415,14 @@
                         }
                     }
                 ],
-                "title": "query()"
+                "title": "part()"
             },
             {
-                "name": "queryAll",
+                "name": "parts",
                 "summary": "Finds every element of `part` inside the clone.",
                 "signatures": [
                     {
-                        "signature": "queryAll<T extends Element = HTMLElement>(part: string): T[]",
+                        "signature": "parts<T extends Element = HTMLElement>(part: string): T[]",
                         "params": [
                             {
                                 "name": "part",
@@ -1434,7 +1434,7 @@
                         }
                     }
                 ],
-                "title": "queryAll()"
+                "title": "parts()"
             }
         ]
     },
@@ -1707,7 +1707,13 @@
             },
             {
                 "name": "getPartProps",
-                "summary": "The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change what a part gets, on the client and on the server alike.",
+                "summary": "The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change what a part gets, in the browser and in `ssr()` alike. It runs before the props reach the element, on every render, so nothing is written twice.",
+                "examples": [
+                    {
+                        "language": "ts",
+                        "code": "class HoverTabs extends Tabs {\n    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {\n        const props = super.getPartProps(part, args, el);\n        if (part !== 'trigger' || !props) return props;\n        return mergeProps(props, { onPointerEnter: () => this.api.setValue(String(args.value)) });\n    }\n}"
+                    }
+                ],
                 "signatures": [
                     {
                         "signature": "getPartProps(part: string, args: Record<string, unknown>, _el?: HTMLElement): Attrs | undefined",
@@ -1715,7 +1721,7 @@
                             {
                                 "name": "part",
                                 "type": "string",
-                                "description": "The name of the part, e.g. `itemTrigger`."
+                                "description": "The name of the getter, e.g. `itemTrigger` for `getItemTriggerProps()`."
                             },
                             {
                                 "name": "args",
@@ -1758,6 +1764,36 @@
                     }
                 ],
                 "title": "ssrPartProps()"
+            },
+            {
+                "name": "withParts",
+                "summary": "A subclass that changes the props of some parts, typed by Zag's api. It overrides `getPartProps()`, so the server writes the same. Call it again on the result to add more: the overrides of the last call run last.",
+                "examples": [
+                    {
+                        "language": "ts",
+                        "code": "const HoverTabs = Tabs.withParts({\n    trigger: (props, { args, api }) =>\n        mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),\n});\n\nmountAll('tabs', ({ props }) => new HoverTabs(props).init());"
+                    }
+                ],
+                "signatures": [
+                    {
+                        "signature": "withParts<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(this: C, overrides: PartOverrides<InstanceType<C>>): C",
+                        "params": [
+                            {
+                                "name": "this",
+                                "type": "C"
+                            },
+                            {
+                                "name": "overrides",
+                                "type": "PartOverrides<InstanceType<C>>",
+                                "description": "One function per part, which gets the props and returns the new ones."
+                            }
+                        ],
+                        "returns": {
+                            "type": "C"
+                        }
+                    }
+                ],
+                "title": "static withParts()"
             },
             {
                 "name": "ssr",

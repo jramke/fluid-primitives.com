@@ -328,7 +328,7 @@ export class Popover extends BasePopover {
   auto-assigned `Function.prototype.name`, which would silently shadow an inherited `static name`.
 
 `new Accordion(props)` only stores the props. `init()` runs `transformProps()` once - its result is
-`userProps` - then builds the hydrator, machine and api from it (`initHydrator()`, `initMachine()`,
+`userProps` - then builds the markers, machine and api from it (`initMarkers()`, `initMachine()`,
 `initApi()`), renders and starts the machine. So `machine`/`api` don't exist before `init()`, and a
 field assigned inside `initMachine()` is safe: no overridable hook runs from the base constructor,
 before the subclass' field initializers.

@@ -2,9 +2,8 @@ import { mount, mountAll } from 'fluid-primitives';
 import { Collapsible } from 'fluid-primitives/collapsible';
 import { Tabs } from 'fluid-primitives/tabs';
 
-mountAll('ui:componentExample', ({ props, createHydrator }) => {
-    const hydrator = createHydrator();
-    const tabActions = hydrator.queryAll<HTMLDivElement>('tab-actions');
+mountAll('ui:componentExample', ({ props, markers }) => {
+    const tabActions = markers.parts<HTMLDivElement>('tab-actions');
 
     tabActions.forEach(el => {
         const value = el.dataset.value;
@@ -14,7 +13,7 @@ mountAll('ui:componentExample', ({ props, createHydrator }) => {
     });
 
     // Short code renders without a collapsible
-    const collapsible = hydrator.query('collapsible')
+    const collapsible = markers.part('collapsible')
         ? mount('ui:collapsible', `${props.id}-collapsible`, ({ props }) =>
               new Collapsible(props).init()
           )

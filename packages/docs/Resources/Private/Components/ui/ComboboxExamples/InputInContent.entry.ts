@@ -32,7 +32,7 @@ mount('ui:combobox', 'input-in-content', ({ props }) => {
     combobox.init();
 
     // The input lives in the popup, so the trigger has to show the selection itself.
-    const valueTextEl = combobox.hydrator.query('valueText');
+    const valueTextEl = combobox.part('valueText');
     if (valueTextEl) {
         const placeholder = valueTextEl.textContent ?? '';
         combobox.machine.subscribe(() => {

@@ -15,7 +15,7 @@ mountAll('ui:navigation', ({ props }) => {
 
     // Cleanup the fixed values when the machine computed all values needed for layout styles
     setTimeout(() => {
-        scrollArea.hydrator.queryAll('thumb').forEach(thumbEl => {
+        scrollArea.parts('thumb').forEach(thumbEl => {
             thumbEl.classList.remove('!transform-[var(--sidebar-stored-transform)]');
             thumbEl.classList.remove('!h-[var(--sidebar-stored-thumb-height)]');
         });
@@ -28,15 +28,15 @@ mountAll('ui:navigation', ({ props }) => {
         if (hovered) {
             sessionStorage.setItem(
                 'sidebar-scroll-top',
-                scrollArea.hydrator.query('viewport')?.scrollTop.toString() ?? '0'
+                scrollArea.part('viewport')?.scrollTop.toString() ?? '0'
             );
             sessionStorage.setItem(
                 'sidebar-thumb-height',
-                scrollArea.hydrator.query('root')?.style.getPropertyValue('--thumb-height') ?? ''
+                scrollArea.part('root')?.style.getPropertyValue('--thumb-height') ?? ''
             );
             sessionStorage.setItem(
                 'sidebar-thumb-transform',
-                scrollArea.hydrator.queryAll('thumb')[0]?.style.getPropertyValue('transform') ?? ''
+                scrollArea.parts('thumb')[0]?.style.getPropertyValue('transform') ?? ''
             );
         } else {
             sessionStorage.removeItem('sidebar-scroll-top');

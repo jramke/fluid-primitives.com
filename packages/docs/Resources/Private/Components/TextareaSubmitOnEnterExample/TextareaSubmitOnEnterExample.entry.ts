@@ -1,8 +1,7 @@
 import { mountAll } from 'fluid-primitives';
 
-mountAll('ui:textareaSubmitOnEnterExample', ({ createHydrator }) => {
-    const hydrator = createHydrator();
-    const form = hydrator.query<HTMLFormElement>('form');
+mountAll('ui:textareaSubmitOnEnterExample', ({ markers }) => {
+    const form = markers.part<HTMLFormElement>('form');
     if (!form) return;
 
     form.addEventListener('submit', event => {

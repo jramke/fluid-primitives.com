@@ -51,7 +51,7 @@ mount('ui:combobox', 'async-search-grouped', ({ props }) => {
     let combobox: Combobox;
 
     function updateItems(items: CityResult[]) {
-        const listEl = combobox.hydrator.query<HTMLElement>('list');
+        const listEl = combobox.part<HTMLElement>('list');
         if (!listEl) return;
 
         insertedGroups.forEach(el => el.remove());
@@ -72,14 +72,14 @@ mount('ui:combobox', 'async-search-grouped', ({ props }) => {
             // The group's own key doubles as its restamp value - stable and unique per group
             // (unlike a random uid()), and what Combobox's own render() needs to correctly link
             // each group's content/label pair via id/aria-labelledby (spreadPropsByValue('itemGroup', ...)).
-            const group = new Template(combobox.hydrator, 'groupTemplate', { value: country });
+            const group = new Template(combobox.markers, 'groupTemplate', { value: country });
 
-            const labelEl = group.query<HTMLElement>('group-label');
+            const labelEl = group.part<HTMLElement>('group-label');
             if (labelEl) labelEl.textContent = country;
 
             for (const { value, title } of countryItems) {
-                const item = new Template(combobox.hydrator, 'itemTemplate', { value });
-                const titleEl = item.query<HTMLElement>('title');
+                const item = new Template(combobox.markers, 'itemTemplate', { value });
+                const titleEl = item.part<HTMLElement>('title');
                 if (titleEl) titleEl.textContent = title;
                 group.root.appendChild(item);
             }
@@ -97,8 +97,8 @@ mount('ui:combobox', 'async-search-grouped', ({ props }) => {
     const searchState = new DelayedIndicator<SearchState>({
         isTransient: s => s.status === 'loading',
         onChange: state => {
-            const spinnerEl = combobox.hydrator.query<HTMLElement>('statusSpinner');
-            const textEl = combobox.hydrator.query<HTMLElement>('statusText');
+            const spinnerEl = combobox.part<HTMLElement>('statusSpinner');
+            const textEl = combobox.part<HTMLElement>('statusText');
             if (!spinnerEl || !textEl) return;
 
             const hasResults = state.status === 'results';

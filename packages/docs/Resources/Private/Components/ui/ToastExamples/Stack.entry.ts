@@ -6,13 +6,11 @@ const wishlistToast = mount('ui:toaster', 'stack-toaster', ({ props }) =>
 )!.store;
 const products = ['Linen shirt', 'Canvas tote', 'Wool scarf', 'Leather belt'];
 
-mountAll('ui:toastExamples.stack', ({ createHydrator }) => {
+mountAll('ui:toastExamples.stack', ({ markers }) => {
     let added = 0;
-    createHydrator()
-        .query('actions')
-        ?.addEventListener('click', () => {
-            wishlistToast.create({
-                title: `${products[added++ % products.length]} added to your wishlist`,
-            });
+    markers.part('actions')?.addEventListener('click', () => {
+        wishlistToast.create({
+            title: `${products[added++ % products.length]} added to your wishlist`,
         });
+    });
 });

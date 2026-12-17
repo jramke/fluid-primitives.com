@@ -8,7 +8,7 @@ mountAll('ui:animationExamples.loginLinkButton', ({ props }) => {
     const button = mount('ui:button', `${props.id}-button`, ({ props }) =>
         new Button(props).init()
     );
-    const root = button?.hydrator.query('root');
+    const root = button?.markers.part('root');
     if (!button || !root) return;
 
     // A width cannot transition between two `auto` values, so Motion animates it from the old to the new width.

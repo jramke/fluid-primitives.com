@@ -51,7 +51,7 @@ mount('ui:combobox', 'async-search', ({ props }) => {
     let combobox: Combobox;
 
     function updateItems(items: CityResult[]) {
-        const listEl = combobox.hydrator.query<HTMLElement>('list');
+        const listEl = combobox.part<HTMLElement>('list');
         if (!listEl) return;
 
         insertedItems.forEach(el => el.remove());
@@ -64,12 +64,12 @@ mount('ui:combobox', 'async-search', ({ props }) => {
         });
 
         for (const { value, title, description } of collection) {
-            const instance = new Template(combobox.hydrator, 'itemTemplate', { value });
+            const instance = new Template(combobox.markers, 'itemTemplate', { value });
 
-            const titleEl = instance.query<HTMLElement>('title');
+            const titleEl = instance.part<HTMLElement>('title');
             if (titleEl) titleEl.textContent = title;
 
-            const descriptionEl = instance.query<HTMLElement>('description');
+            const descriptionEl = instance.part<HTMLElement>('description');
             if (description) {
                 if (descriptionEl) descriptionEl.textContent = description;
             } else {
@@ -89,8 +89,8 @@ mount('ui:combobox', 'async-search', ({ props }) => {
     const searchState = new DelayedIndicator<SearchState>({
         isTransient: s => s.status === 'loading',
         onChange: state => {
-            const spinnerEl = combobox.hydrator.query<HTMLElement>('statusSpinner');
-            const textEl = combobox.hydrator.query<HTMLElement>('statusText');
+            const spinnerEl = combobox.part<HTMLElement>('statusSpinner');
+            const textEl = combobox.part<HTMLElement>('statusText');
             if (!spinnerEl || !textEl) return;
 
             const hasResults = state.status === 'results';
