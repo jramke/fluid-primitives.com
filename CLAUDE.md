@@ -120,6 +120,7 @@ packages/fluid-primitives/tests/
 - **Unit/** - Core infrastructure only (ComponentUtility, HydrationRegistry, TagAttributes, AbstractComponentContext). These are utilities/base classes not tied to specific components.
 - **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and what Fluid adds to a html-primitives component (its templates, the Extbase submit, a control PHP rendered in a Field). What html-primitives does is tested there. Mirror the source path (`Client/Select/select.component.test.ts` for `Primitives/Select/Select.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
 - **Fixtures/\*.json** - contracts PHP and TypeScript both implement: `part-naming.json` (`data-<component>-<part>` attributes, scope keys; `Unit/ComponentRefUtilityTest` + `Client/hydration.test.ts`) and `list-collection.json` (the wire shape of a `ListCollection` and what it means; `Unit/ListCollectionTest` + `Client/list-collection.test.ts`). Both sides read the same vectors, so neither can drift. Add a vector there, not a second copy of the expectation.
+- **Fixtures/contract-cases.json** - what Zag renders on the server for every component, copied from `dist/contract-cases.json` of html-primitives. `Functional/Components/ZagFirstStateTest` compares the templates with it. Copy it again when you vendor html-primitives. A difference you keep goes into `KNOWN` of that test.
 
 ### Running Tests
 
