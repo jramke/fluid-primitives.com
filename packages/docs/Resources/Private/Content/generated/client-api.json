@@ -1518,6 +1518,12 @@
                 "description": "The part a surrounding Field labels and describes, see `DefineComponentOptions.control`."
             },
             {
+                "name": "static templates",
+                "type": "string[]",
+                "optional": true,
+                "description": "The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template renders inside a `<template>` for it, see `contract.json`."
+            },
+            {
                 "name": "zag",
                 "type": "ZagModule",
                 "readonly": true,
