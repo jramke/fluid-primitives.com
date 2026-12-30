@@ -30,7 +30,6 @@
         "vite-plugin-typo3": "^2.1.0"
     },
     "dependencies": {
-        "html-primitives": "file:npm-vendor/html-primitives-0.0.1.tgz",
         "@fontsource-variable/inter": "^5.2.6",
         "@tailwindcss/vite": "^4.1.13",
         "@videojs/html": "^10.2.0",

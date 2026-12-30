@@ -120,7 +120,7 @@ packages/fluid-primitives/tests/
 - **Unit/** - Core infrastructure only (ComponentUtility, HydrationRegistry, TagAttributes, AbstractComponentContext). These are utilities/base classes not tied to specific components.
 - **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and what Fluid adds to a html-primitives component (its templates, the Extbase submit, a control PHP rendered in a Field). What html-primitives does is tested there. Mirror the source path (`Client/Select/select.component.test.ts` for `Primitives/Select/Select.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
 - **Fixtures/\*.json** - contracts PHP and TypeScript both implement: `part-naming.json` (`data-<component>-<part>` attributes, scope keys; `Unit/ComponentRefUtilityTest` + `Client/hydration.test.ts`) and `list-collection.json` (the wire shape of a `ListCollection` and what it means; `Unit/ListCollectionTest` + `Client/list-collection.test.ts`). Both sides read the same vectors, so neither can drift. Add a vector there, not a second copy of the expectation.
-- **Fixtures/contract-cases.json** - what Zag renders on the server for every component, copied from `dist/contract-cases.json` of html-primitives. `Functional/Components/ZagFirstStateTest` compares the templates with it. Copy it again when you vendor html-primitives. A difference you keep goes into `KNOWN` of that test. Then run `npm run first-state` in the package too: it copies the rules `ui:part` reads into `Resources/Private/Contract/first-state.json`. The templates of the primitives write no state a rule covers (`hidden`, `data-state`, `aria-expanded`, `disabled`), `ui:part` does. A rule reads a prop as a template does, so a context computes one with a `getX()`, and the arguments of an item from `item` and `data` of `ui:part`. An attribute without a rule stays in the template.
+- **Fixtures/contract-cases.json** - what Zag renders on the server for every component, copied from `dist/contract-cases.json` of html-primitives. `Functional/Components/ZagFirstStateTest` compares the templates with it. Copy it again when you update html-primitives. A difference you keep goes into `KNOWN` of that test. Then run `npm run first-state` in the package too: it copies the rules `ui:part` reads into `Resources/Private/Contract/first-state.json`. The templates of the primitives write no state a rule covers (`hidden`, `data-state`, `aria-expanded`, `disabled`), `ui:part` does. A rule reads a prop as a template does, so a context computes one with a `getX()`, and the arguments of an item from `item` and `data` of `ui:part`. An attribute without a rule stays in the template.
 
 ### Running Tests
 
@@ -267,7 +267,7 @@ When a bug comes from Zag.js (a machine or the vanilla adapter) and not from how
 instead of working around it here: an issue and, where possible, a pull request on `chakra-ui/zag`. First check
 `upstream/v2`: when it is fixed there but not released, wait for the release (see the `zag-update` skill).
 
-Run the `zag-upstream` agent of `html-primitives` (`../vanilla-primitives/.claude/agents/`) with the failure scenario,
+Run the `zag-upstream` agent of `html-primitives` (`../html-primitives/.claude/agents/`) with the failure scenario,
 in a session of that repository. It confirms the cause in the Zag source, checks for an
 existing issue, and writes `issue.md` and `plan.md` to `.claude/plans/<slug>/` in the fork (`../zag`, `jramke/zag`),
 without our library in them. A session in the fork implements the plan. Add a workaround here only when the user
@@ -322,7 +322,8 @@ export class Popover extends BasePopover {
 ```
 
 - What is not Fluid's own belongs in html-primitives: the Field binding, the machines of Form, Field and Input, a fix around Zag.
-  Change it there, then vendor it again (`npm-vendor/`, see `.claude/plans/vanilla-primitives-migration.md`).
+  Change and release it there, then raise its version in `packages/fluid-primitives/package.json` and run
+  `npm install` in the package and here, as both have a lock file.
 - A getter argument of an item (`disabled`) goes through `ui:part(item: {...})`, never back from the DOM.
 - A class without a html-primitives counterpart extends `ZagComponent`, or `Component` when it renders its parts itself
   (Pagination, Toaster). Both need `static componentName` (camelCase). Not `name`: every class gets its own

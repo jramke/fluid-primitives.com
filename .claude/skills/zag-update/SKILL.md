@@ -6,7 +6,7 @@ description: 'Move Fluid Primitives to a new Zag.js release after html-primitive
 # Zag update
 
 Most of the client is `html-primitives`, which pins Zag.js and has its own `zag-update` skill (repository
-`jramke/html-primitives`, locally `../vanilla-primitives`). Run that one first: it bumps Zag there, collects every change
+`jramke/html-primitives`, locally `../html-primitives`). Run that one first: it bumps Zag there, collects every change
 between the two releases and writes a report to its `.claude/zag-updates/<from>-to-<to>.md`. This skill is the second
 half: Fluid Primitives moves to that release of `html-primitives`, and what PHP, Fluid and the components with a client
 class of their own need is changed here.
