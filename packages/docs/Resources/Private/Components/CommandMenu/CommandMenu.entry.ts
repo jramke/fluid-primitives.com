@@ -165,7 +165,7 @@ class CommandMenu {
     }
 
     setStatus(text: string) {
-        const el = this.combobox.part<HTMLElement>('statusText');
+        const el = this.combobox.markers.part('statusText');
         if (el) el.textContent = text;
     }
 

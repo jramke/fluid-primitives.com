@@ -5,12 +5,12 @@ import { Combobox } from 'fluid-primitives/combobox';
 
 const filter = createFilter({ sensitivity: 'base', locale: getGlobal('locale') });
 
-mount('ui:combobox', 'multiple-example', ({ props }) => {
+mount('ui:combobox', 'multiple-example', ({ props, part }) => {
     let combobox: Combobox;
 
     function updateSelectedValues(values: string[]) {
-        const wrapper = combobox.part('selectedValuesWrapper');
-        const emptyValuesText = combobox.part('emptyValuesText');
+        const wrapper = part('selectedValuesWrapper');
+        const emptyValuesText = part('emptyValuesText');
 
         if (!wrapper) return;
 

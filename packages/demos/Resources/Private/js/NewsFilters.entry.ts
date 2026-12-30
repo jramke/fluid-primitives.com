@@ -39,9 +39,9 @@ mount('ui:select', 'news-category', ({ props }) => {
 });
 
 // An input has no clear button of its own
-mount('ui:input', 'news-search', ({ props }) => {
+mount('ui:input', 'news-search', ({ props, part }) => {
     const search = new Input(props).init();
-    search.part('clear')?.addEventListener('click', () => {
+    part('clear')?.addEventListener('click', () => {
         const input = search.part<HTMLInputElement>('input');
         if (!input) return;
         input.value = '';

@@ -2,9 +2,9 @@ import { extbase, mount } from 'fluid-primitives';
 import { Field } from 'fluid-primitives/field';
 
 // "Your initials would be": the server makes them, with the same function as for the user menu
-mount('ui:field', 'account-name', ({ props }) => {
+mount('ui:field', 'account-name', ({ props, part }) => {
     const field = new Field(props).init();
-    const initials = field.part<HTMLElement>('initials');
+    const initials = part('initials');
     let request: AbortController | undefined;
     let typing: ReturnType<typeof setTimeout> | undefined;
 

@@ -45,7 +45,7 @@ function getSearchState(api: AsyncListApi<CityResult>): SearchState {
     return api.filter.trim() ? { status: 'empty' } : { status: 'idle' };
 }
 
-mount('ui:combobox', 'async-search', ({ props }) => {
+mount('ui:combobox', 'async-search', ({ props, part }) => {
     const searchUrl = props.searchUrl as string;
     let insertedItems: HTMLElement[] = [];
     let combobox: Combobox;
@@ -89,8 +89,8 @@ mount('ui:combobox', 'async-search', ({ props }) => {
     const searchState = new DelayedIndicator<SearchState>({
         isTransient: s => s.status === 'loading',
         onChange: state => {
-            const spinnerEl = combobox.part<HTMLElement>('statusSpinner');
-            const textEl = combobox.part<HTMLElement>('statusText');
+            const spinnerEl = part('statusSpinner');
+            const textEl = part('statusText');
             if (!spinnerEl || !textEl) return;
 
             const hasResults = state.status === 'results';

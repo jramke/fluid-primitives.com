@@ -515,7 +515,7 @@ function findComponentClass(file) {
         statement =>
             ts.isClassDeclaration(statement) &&
             statement.heritageClauses?.some(clause =>
-                clause.types.some(type => type.typeArguments?.length === 2)
+                clause.types.some(type => type.typeArguments?.length >= 2)
             )
     );
 }
@@ -604,11 +604,13 @@ function buildMachine(dir) {
     }
     const heritage = component.heritageClauses
         .flatMap(clause => clause.types)
-        .find(type => type.typeArguments?.length === 2);
-    const [propsType, apiType] = heritage.typeArguments.map(
-        (node, index) =>
-            fluidType(name, index ? 'Api' : 'Props') ?? checker.getTypeFromTypeNode(node)
-    );
+        .find(type => type.typeArguments?.length >= 2);
+    const [propsType, apiType] = heritage.typeArguments
+        .slice(0, 2)
+        .map(
+            (node, index) =>
+                fluidType(name, index ? 'Api' : 'Props') ?? checker.getTypeFromTypeNode(node)
+        );
 
     const connectFile = program.getSourceFile(path.join(dir, `${slug}.connect.ts`));
     const anatomyFile = program.getSourceFile(path.join(dir, `${slug}.anatomy.ts`));

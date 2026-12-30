@@ -6,7 +6,7 @@ import { Toaster } from 'fluid-primitives/toaster';
 class CartToast extends Toast {
     render() {
         super.render();
-        const imageEl = this.part<HTMLImageElement>('image');
+        const imageEl = this.markers.part<HTMLImageElement>('image');
         const image = this.machine.service.prop('meta')?.image;
         if (imageEl && image && imageEl.getAttribute('src') !== image) imageEl.src = image;
     }
