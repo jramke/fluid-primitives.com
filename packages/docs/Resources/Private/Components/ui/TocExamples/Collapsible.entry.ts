@@ -1,10 +1,10 @@
 import { mount, mountAll } from 'fluid-primitives';
 import { Toc } from 'fluid-primitives/toc';
 
-mountAll('ui:tocExamples.collapsible', ({ props, markers }) => {
-    const ring = markers.part('ring');
-    const number = markers.part('number');
-    const label = markers.part('label');
+mountAll('ui:tocExamples.collapsible', ({ props, part }) => {
+    const ring = part('ring');
+    const number = part('number');
+    const label = part('label');
     if (!ring || !number || !label) return;
 
     mount('ui:toc', `${props.id}-toc`, ({ props }) => {

@@ -15,7 +15,7 @@ mount('ui:pagination', 'event-archive', ({ props }) => {
 
             pagination.part('events')!.replaceChildren(
                 ...events.map(({ title, city }) => {
-                    const row = new Template(pagination.markers, 'eventTemplate');
+                    const row = new Template(pagination, 'eventTemplate');
                     row.part('title')!.textContent = title;
                     row.part('city')!.textContent = city;
                     return row;

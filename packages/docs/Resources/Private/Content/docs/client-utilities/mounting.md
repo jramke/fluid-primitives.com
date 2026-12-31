@@ -15,7 +15,7 @@ import { Accordion } from 'fluid-primitives/accordion';
 mountAll('primitives:accordion', ({ props }) => new Accordion(props).init());
 ```
 
-`mountAll` calls your callback once per accordion on the page. `new Accordion(props)` stores the props. `init()` builds the state machine, renders and starts it, and returns the instance, so the callback can return it directly. Read `instance.machine`, `instance.api` and `instance.markers` after `init()`, an earlier read throws.
+`mountAll` calls your callback once per accordion on the page. `new Accordion(props)` stores the props. `init()` builds the state machine, renders and starts it, and returns the instance, so the callback can return it directly. Read `instance.machine` and `instance.api` after `init()`, an earlier read throws.
 
 The namespace is required because two component collections can register a component with the same name, and `mountAll` and `mount` throw without it.
 

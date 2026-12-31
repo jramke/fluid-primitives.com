@@ -4,8 +4,8 @@ import { animateLayout } from 'motion';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-mountAll('ui:animationExamples.layoutView', ({ props, markers }) => {
-    const products = markers.part('products');
+mountAll('ui:animationExamples.layoutView', ({ props, part }) => {
+    const products = part('products');
     if (!products) return;
 
     mount('ui:toggleGroup', `${props.id}-view`, ({ props }) =>

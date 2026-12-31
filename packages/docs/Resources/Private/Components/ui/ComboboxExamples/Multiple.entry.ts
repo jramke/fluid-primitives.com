@@ -34,7 +34,7 @@ mount('ui:combobox', 'multiple-example', ({ props, part }) => {
 
         for (const value of values) {
             if (existingValues.includes(value)) continue;
-            const instance = new Template(combobox.markers, 'selectedValue');
+            const instance = new Template(combobox, 'selectedValue');
             instance.root.textContent = value;
             instance.root.setAttribute('data-value', value);
             wrapper.appendChild(instance.root);

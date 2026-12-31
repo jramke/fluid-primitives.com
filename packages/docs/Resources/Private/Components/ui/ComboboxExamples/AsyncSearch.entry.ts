@@ -64,7 +64,7 @@ mount('ui:combobox', 'async-search', ({ props, part }) => {
         });
 
         for (const { value, title, description } of collection) {
-            const instance = new Template(combobox.markers, 'itemTemplate', { value });
+            const instance = new Template(combobox, 'itemTemplate', { value });
 
             const titleEl = instance.part<HTMLElement>('title');
             if (titleEl) titleEl.textContent = title;

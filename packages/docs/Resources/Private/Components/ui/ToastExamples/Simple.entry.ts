@@ -1,8 +1,8 @@
 import { mountAll } from 'fluid-primitives';
 import { toast } from '../Toaster/Toaster.entry';
 
-mountAll('ui:toastExamples.simple', ({ markers, signal }) => {
-    markers.part('actions')?.addEventListener(
+mountAll('ui:toastExamples.simple', ({ part, signal }) => {
+    part('actions')?.addEventListener(
         'click',
         () => {
             toast.create({

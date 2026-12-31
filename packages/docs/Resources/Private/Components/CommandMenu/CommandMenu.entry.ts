@@ -67,6 +67,7 @@ class CommandMenu {
     private searchIndexUrl: string;
     private rootId: string;
     private combobox: Combobox;
+    private statusEl: HTMLElement | null = null;
     private dialog: Dialog;
     private db: ZBSearch<typeof schema> | null = null;
     private sectionDb: ZBSearch<typeof sectionSchema> | null = null;
@@ -111,7 +112,8 @@ class CommandMenu {
     }
 
     initCombobox() {
-        const combobox = mount('ui:combobox', `combobox-${this.rootId}`, ({ props }) => {
+        const combobox = mount('ui:combobox', `combobox-${this.rootId}`, ({ props, part }) => {
+            this.statusEl = part('statusText');
             const combobox = new Combobox({
                 ...props,
                 open: true,
@@ -165,8 +167,7 @@ class CommandMenu {
     }
 
     setStatus(text: string) {
-        const el = this.combobox.markers.part('statusText');
-        if (el) el.textContent = text;
+        if (this.statusEl) this.statusEl.textContent = text;
     }
 
     updateItems(items: SearchResultItem[]) {
@@ -187,7 +188,7 @@ class CommandMenu {
             // The group's own key doubles as its restamp value - stable and unique per group
             // (unlike a random uid()), and what Combobox's own render() needs to correctly link
             // each group's content/label pair via id/aria-labelledby (spreadPropsByValue('itemGroup', ...)).
-            const group = new Template(this.combobox.markers, 'groupTemplate', {
+            const group = new Template(this.combobox, 'groupTemplate', {
                 value: groupName,
             });
 
@@ -195,13 +196,13 @@ class CommandMenu {
             if (labelEl) labelEl.textContent = groupName;
 
             for (const { value, title, trail } of groupItems) {
-                const item = new Template(this.combobox.markers, 'itemTemplate', { value });
+                const item = new Template(this.combobox, 'itemTemplate', { value });
                 const titleEl = item.part<HTMLElement>('title');
                 titleEl?.replaceChildren(
                     ...(trail ?? [title]).flatMap((part, i) =>
                         i === 0
                             ? [part]
-                            : [new Template(this.combobox.markers, 'separatorTemplate').root, part]
+                            : [new Template(this.combobox, 'separatorTemplate').root, part]
                     )
                 );
                 group.root.appendChild(item);

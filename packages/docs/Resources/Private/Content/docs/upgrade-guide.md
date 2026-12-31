@@ -142,13 +142,16 @@ Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrati
 - In a component class, `this.getElement(part)` is `this.part(part)`, `getElements` is `this.parts(part)`.
 - A mount callback gets `part` and `parts`: `mountAll('ui:gallery', ({ part }) => part('image'))`.
 - Part names are camelCase: `part('nextTrigger')`.
-- `ComponentHydrator` is `Markers`, on a component `this.markers`: `selector()`, `mark()` (was `stamp()`), `isPart()`. `new Markers(name, rootId, doc)` takes no `ids` argument, and its `rootId` is `id`. Pass `markers` to a `Template`.
+- `ComponentHydrator` is gone. `part()`, `parts()` and `selector()` are on the component and in the mount callback. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`. It finds a mounted component, so a `mountAll` callback that returns none is not found: do the work in that callback.
+- A `Template` takes the component itself, or the data of the mount callback: `new Template(combobox, 'itemTemplate', { value })`.
+- On a primitive, TypeScript only accepts its own parts. Find a part you added with the `part` of the callback, or with `(this as PartOwner).part('statusText')` in a class that extends the primitive.
+- `stamp()` has no replacement. Clone a `Template` for an element you add in the browser, or set the attribute that `ui:part` renders yourself: `data-gallery-image` with the `id` of the instance.
 
 See [Parts](/docs/client-utilities/parts).
 
 ### Call `init()` on every component
 
-The constructor stores the props, `init()` builds the markers, machine and api. Call `init()` before you read `api` or `markers`. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
+The constructor stores the props, `init()` builds the machine and api. Call `init()` before you read `api` or find a part. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
 
 ## PHP
 

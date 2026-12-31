@@ -859,198 +859,6 @@
             }
         ]
     },
-    "Markers": {
-        "kind": "class",
-        "name": "Markers",
-        "summary": "The markers of one instance: every part carries `data-<component>-<part>=\"<id>\"`. `part()` and `parts()` find elements by it, anywhere in the document by default, which also finds content that sits away from the root. They take any name, also of parts you added to a primitive. A `mountAll()` callback gets them as `markers`, and `this.markers` of a component has the same members.",
-        "examples": [
-            {
-                "language": "ts",
-                "code": "const sidebar = new Markers('scrollArea', 'sidebar');\nsidebar.part('viewport')?.scrollTo({ top: 0 });"
-            }
-        ],
-        "declaration": "class Markers",
-        "constructorParams": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The camelCase name of the component, e.g. `toggleGroup`."
-            },
-            {
-                "name": "id",
-                "type": "string",
-                "description": "The `id` of the instance."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "optional": true,
-                "default": "document",
-                "description": "The document to search. The global `document` by default."
-            }
-        ],
-        "properties": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The camelCase name of the component, e.g. `toggleGroup`."
-            },
-            {
-                "name": "id",
-                "type": "string",
-                "description": "The `id` of the instance."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "optional": true,
-                "default": "document",
-                "description": "The document to search. The global `document` by default."
-            }
-        ],
-        "methods": [
-            {
-                "name": "attr",
-                "summary": "The attribute that marks `part`, e.g. `data-toggle-group-item`.",
-                "signatures": [
-                    {
-                        "signature": "attr(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "attr()"
-            },
-            {
-                "name": "selector",
-                "summary": "The CSS selector of every element of `part` that belongs to this instance.",
-                "signatures": [
-                    {
-                        "signature": "selector(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "selector()"
-            },
-            {
-                "name": "part",
-                "summary": "The first element of `part`.",
-                "signatures": [
-                    {
-                        "signature": "part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null",
-                        "params": [
-                            {
-                                "name": "name",
-                                "type": "string",
-                                "description": "The camelCase name of the part, e.g. `itemTrigger`."
-                            },
-                            {
-                                "name": "parent",
-                                "type": "ParentNode",
-                                "optional": true,
-                                "default": "this.doc",
-                                "description": "Where to search, the whole document by default."
-                            }
-                        ],
-                        "returns": {
-                            "type": "T | null"
-                        }
-                    }
-                ],
-                "title": "part()"
-            },
-            {
-                "name": "parts",
-                "summary": "Every element of `part`, see `part()`.",
-                "signatures": [
-                    {
-                        "signature": "parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[]",
-                        "params": [
-                            {
-                                "name": "name",
-                                "type": "string"
-                            },
-                            {
-                                "name": "parent",
-                                "type": "ParentNode",
-                                "optional": true,
-                                "default": "this.doc"
-                            }
-                        ],
-                        "returns": {
-                            "type": "T[]"
-                        }
-                    }
-                ],
-                "title": "parts()"
-            },
-            {
-                "name": "mark",
-                "summary": "Marks an element as `part` of this instance, for an element created in the browser.",
-                "signatures": [
-                    {
-                        "signature": "mark(element: Element, part: string, value?: string): void",
-                        "params": [
-                            {
-                                "name": "element",
-                                "type": "Element",
-                                "description": "The element to mark."
-                            },
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The camelCase name of the part."
-                            },
-                            {
-                                "name": "value",
-                                "type": "string",
-                                "optional": true,
-                                "description": "Sets `data-value`, for a part that exists once per item."
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "mark()"
-            },
-            {
-                "name": "isPart",
-                "summary": "Whether `el` is a part of this instance, not one of another component it also belongs to.",
-                "signatures": [
-                    {
-                        "signature": "isPart(el: Element): boolean",
-                        "params": [
-                            {
-                                "name": "el",
-                                "type": "Element"
-                            }
-                        ],
-                        "returns": {
-                            "type": "boolean"
-                        }
-                    }
-                ],
-                "title": "isPart()"
-            }
-        ]
-    },
     "mergeProps": {
         "kind": "external",
         "name": "mergeProps",
@@ -1157,7 +965,7 @@
             {
                 "name": "id",
                 "type": "string",
-                "description": "Its bare root id, without a namespace prefix: the `id` of its `Markers`."
+                "description": "Its bare root id, without a namespace prefix."
             }
         ]
     },
@@ -1177,6 +985,45 @@
             }
         ],
         "declaration": "type PartFunctions<Api> = { [P in PartName<Api> | (string & {})]?: (context: PartContext<Api, GetterArgs<Api, P & string>>) => Attrs; }"
+    },
+    "PartOwner": {
+        "kind": "interface",
+        "name": "PartOwner",
+        "summary": "What has parts, and finds one by any name: every component after `init()`, and the data a `mountAll()` or `mount()` callback gets. On a primitive, TypeScript only accepts the parts of that primitive in `part()`, so a class that extends one finds a part you added through this type.",
+        "examples": [
+            {
+                "language": "typescript",
+                "code": "class SearchCombobox extends Combobox {\n    render() {\n        super.render();\n        const status = (this as PartOwner).part('statusText');\n    }\n}"
+            }
+        ],
+        "members": [
+            {
+                "name": "id",
+                "type": "string",
+                "readonly": true,
+                "description": "The `id` of the instance."
+            },
+            {
+                "name": "getName",
+                "type": "() => string",
+                "description": "The camelCase name of the component, without a namespace."
+            },
+            {
+                "name": "part",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T | null",
+                "description": "The first element of a part of the instance, or `null`."
+            },
+            {
+                "name": "parts",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T[]",
+                "description": "Every element of a part of the instance, see `part()`."
+            },
+            {
+                "name": "selector",
+                "type": "(name: string) => string",
+                "description": "The CSS selector of a part of the instance, for `closest()` and `matches()`."
+            }
+        ]
     },
     "PlaceholderValues": {
         "kind": "type",
@@ -1388,9 +1235,9 @@
         "declaration": "class Template extends DocumentFragment",
         "constructorParams": [
             {
-                "name": "markers",
-                "type": "Markers",
-                "description": "The markers of the component that owns the `<template>`: its `markers`."
+                "name": "owner",
+                "type": "PartOwner",
+                "description": "The component that owns the `<template>`, or the data of its mount callback."
             },
             {
                 "name": "part",

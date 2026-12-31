@@ -5,10 +5,10 @@ import { animateLayout } from 'motion';
 // Seconds, shared by the layout and the colour transition of the card.
 const duration = 0.4;
 
-mountAll('ui:animationExamples.productCards', ({ props, markers }) => {
-    const slot = markers.part('slot');
-    const extras = markers.part('extras');
-    const description = markers.part('description');
+mountAll('ui:animationExamples.productCards', ({ props, part }) => {
+    const slot = part('slot');
+    const extras = part('extras');
+    const description = part('description');
     const content = slot?.parentElement;
     const positioner = content?.parentElement;
     if (!slot || !extras || !description || !content || !positioner) return;

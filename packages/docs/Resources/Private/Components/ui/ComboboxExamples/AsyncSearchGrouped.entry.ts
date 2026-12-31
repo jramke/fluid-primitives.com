@@ -72,13 +72,13 @@ mount('ui:combobox', 'async-search-grouped', ({ props, part }) => {
             // The group's own key doubles as its restamp value - stable and unique per group
             // (unlike a random uid()), and what Combobox's own render() needs to correctly link
             // each group's content/label pair via id/aria-labelledby (spreadPropsByValue('itemGroup', ...)).
-            const group = new Template(combobox.markers, 'groupTemplate', { value: country });
+            const group = new Template(combobox, 'groupTemplate', { value: country });
 
             const labelEl = group.part<HTMLElement>('group-label');
             if (labelEl) labelEl.textContent = country;
 
             for (const { value, title } of countryItems) {
-                const item = new Template(combobox.markers, 'itemTemplate', { value });
+                const item = new Template(combobox, 'itemTemplate', { value });
                 const titleEl = item.part<HTMLElement>('title');
                 if (titleEl) titleEl.textContent = title;
                 group.root.appendChild(item);

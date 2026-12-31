@@ -20,19 +20,28 @@ Declare the `<template>` with [`ui:template`](/docs/viewhelpers/template) inside
 </ui:combobox.list>
 ```
 
-Then clone it from the component with its markers, fill it and insert it:
+Then pass the component and the name of the template, fill the clone and insert it:
 
 ```typescript
 import { Template } from 'fluid-primitives';
 
 for (const { value, title } of cities) {
-    const instance = new Template(combobox.markers, 'itemTemplate', { value });
+    const instance = new Template(combobox, 'itemTemplate', { value });
 
-    const titleEl = instance.query<HTMLElement>('title');
+    const titleEl = instance.part('title');
     if (titleEl) titleEl.textContent = title;
 
     listEl.appendChild(instance);
 }
+```
+
+Without a component of your own, pass the data of the mount callback instead:
+
+```typescript
+mountAll('ui:teamList', data => {
+    const row = new Template(data, 'rowTemplate');
+    // ...
+});
 ```
 
 `instance` is a `DocumentFragment`, so you can append it as it is. `instance.root` keeps pointing at the item after the insertion has emptied the fragment.
