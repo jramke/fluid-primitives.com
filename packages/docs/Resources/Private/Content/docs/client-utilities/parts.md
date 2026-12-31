@@ -11,15 +11,19 @@ The `mountAll` callback hands you `part` and `parts` for the current instance:
 ```typescript
 import { mountAll } from 'fluid-primitives';
 
-mountAll('ui:productGallery', ({ part, parts }) => {
+mountAll('ui:productGallery', ({ part, parts, signal }) => {
     const thumbnails = parts<HTMLButtonElement>('thumbnail');
     const image = part<HTMLImageElement>('image');
     if (!image) return;
 
     thumbnails.forEach(thumbnail => {
-        thumbnail.addEventListener('click', () => {
-            image.src = thumbnail.dataset.src ?? image.src;
-        });
+        thumbnail.addEventListener(
+            'click',
+            () => {
+                image.src = thumbnail.dataset.src ?? image.src;
+            },
+            { signal }
+        );
     });
 });
 ```
@@ -38,6 +42,31 @@ mountAll('ui:combobox', ({ props, part }) => {
 ```
 
 In a class that extends a primitive, use `this.markers.part('statusText')`.
+
+`selector()` returns the CSS selector of a part, for the element around another one: `el.closest(combobox.selector('item'))`. The callback gets it too.
+
+## Change what a part gets
+
+Pass `parts` to a primitive with one function per part. It runs on every render, `next()` returns the props of the part, and what you return lands on the element. A `children` string becomes its text:
+
+```typescript
+import { mountAll } from 'fluid-primitives';
+import { Tabs } from 'fluid-primitives/tabs';
+
+mountAll('ui:tabs', ({ props }) =>
+    new Tabs({
+        ...props,
+        parts: {
+            trigger: ({ args, api, next }) => ({
+                ...next(),
+                title: args.value === api.value ? 'Current tab' : undefined,
+            }),
+        },
+    }).init()
+);
+```
+
+A name that is no part of the primitive is an element of your own, marked with [`ui:part`](/docs/viewhelpers/part). `parts` starts when the component hydrates, so write what has to be there before in the template. It reaches the parts the server rendered and your `Template` clones. The files of a FileUpload, the calendar grid and the month and year select of a DatePicker, Pagination and Toaster render outside of it.
 
 ## Markers
 

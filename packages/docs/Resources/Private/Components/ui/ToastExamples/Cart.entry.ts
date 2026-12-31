@@ -22,14 +22,18 @@ const cartToast = mount('ui:toaster', 'cart-toaster', ({ props }) =>
     new CartToaster(props).init()
 )!.store;
 
-mountAll('ui:toastExamples.cart', ({ markers }) => {
-    markers.part('actions')?.addEventListener('click', event => {
-        const product = (event.target as Element).closest<HTMLElement>('[data-image]')?.dataset;
-        if (!product) return;
-        cartToast.create({
-            title: `${product.name} added to your cart`,
-            description: 'Ships in 1-2 business days.',
-            meta: { image: product.image },
-        });
-    });
+mountAll('ui:toastExamples.cart', ({ markers, signal }) => {
+    markers.part('actions')?.addEventListener(
+        'click',
+        event => {
+            const product = (event.target as Element).closest<HTMLElement>('[data-image]')?.dataset;
+            if (!product) return;
+            cartToast.create({
+                title: `${product.name} added to your cart`,
+                description: 'Ships in 1-2 business days.',
+                meta: { image: product.image },
+            });
+        },
+        { signal }
+    );
 });

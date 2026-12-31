@@ -11,10 +11,14 @@ const toasts = {
     error: { title: 'Payment failed', description: 'Your card was declined. Try another one.' },
 };
 
-mountAll('ui:toastExamples.types', ({ markers }) => {
-    markers.part('actions')?.addEventListener('click', event => {
-        const type = (event.target as Element).closest<HTMLElement>('[data-type]')?.dataset.type as
-            keyof typeof toasts | undefined;
-        if (type) toast.create({ type, ...toasts[type] });
-    });
+mountAll('ui:toastExamples.types', ({ markers, signal }) => {
+    markers.part('actions')?.addEventListener(
+        'click',
+        event => {
+            const type = (event.target as Element).closest<HTMLElement>('[data-type]')?.dataset
+                .type as keyof typeof toasts | undefined;
+            if (type) toast.create({ type, ...toasts[type] });
+        },
+        { signal }
+    );
 });

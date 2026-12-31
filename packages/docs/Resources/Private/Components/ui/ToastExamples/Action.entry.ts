@@ -1,14 +1,18 @@
 import { mountAll } from 'fluid-primitives';
 import { toast } from '../Toaster/Toaster.entry';
 
-mountAll('ui:toastExamples.action', ({ markers }) => {
-    markers.part('actions')?.addEventListener('click', () => {
-        toast.create({
-            title: 'Linen shirt removed from your cart',
-            action: {
-                label: 'Undo',
-                onClick: () => toast.create({ title: 'Linen shirt is back in your cart' }),
-            },
-        });
-    });
+mountAll('ui:toastExamples.action', ({ markers, signal }) => {
+    markers.part('actions')?.addEventListener(
+        'click',
+        () => {
+            toast.create({
+                title: 'Linen shirt removed from your cart',
+                action: {
+                    label: 'Undo',
+                    onClick: () => toast.create({ title: 'Linen shirt is back in your cart' }),
+                },
+            });
+        },
+        { signal }
+    );
 });

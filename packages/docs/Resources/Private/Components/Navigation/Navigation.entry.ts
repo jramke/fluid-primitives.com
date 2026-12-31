@@ -2,7 +2,7 @@ import { mount, mountAll } from 'fluid-primitives';
 import { Dialog } from 'fluid-primitives/dialog';
 import { ScrollArea } from 'fluid-primitives/scroll-area';
 
-mountAll('ui:navigation', ({ props }) => {
+mountAll('ui:navigation', ({ props, signal }) => {
     const dialog = mount('primitives:dialog', 'nav-drawer-' + props.id, ({ props }) =>
         new Dialog(props).init()
     );
@@ -23,7 +23,7 @@ mountAll('ui:navigation', ({ props }) => {
         document.documentElement.style.removeProperty('--sidebar-stored-thumb-height');
     }, 100);
 
-    window.addEventListener('beforeunload', () => {
+    const saveSidebar = () => {
         const hovered = scrollArea.api.getScrollbarState({ orientation: 'vertical' }).hovering;
         if (hovered) {
             sessionStorage.setItem(
@@ -43,9 +43,8 @@ mountAll('ui:navigation', ({ props }) => {
             sessionStorage.removeItem('sidebar-thumb-height');
             sessionStorage.removeItem('sidebar-thumb-transform');
         }
-    });
+    };
 
-    window.addEventListener('resize', () => {
-        dialog.api.setOpen(false);
-    });
+    window.addEventListener('beforeunload', saveSidebar, { signal });
+    window.addEventListener('resize', () => dialog.api.setOpen(false), { signal });
 });

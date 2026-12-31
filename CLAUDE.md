@@ -92,7 +92,7 @@ ddev composer mago:analyze    # Mago analyzer with its fixes applied (mago:analy
 
 A `PostToolUse` hook (`.claude/hooks/format.sh`) formats every file written or edited through Claude (PHP with Mago, the rest with Prettier).
 The Prettier config (`.prettierrc`) lives there too, the root `.prettierrc.mjs` reads it. The Mago/Rector rules live in `packages/fluid-primitives/` (`mago.toml`, `rector.php`) so its CI runs standalone; the root `mago.toml` (`extends`) and `rector.php` only add the monorepo paths and excludes.
-Mago is pinned exactly in the package (and locked in the root) on purpose: newer versions change what `--unsafe` rewrites. Bump both together.
+Mago is pinned exactly in the package (and locked in the root) on purpose: newer versions change what `--unsafe` rewrites. Rector is pinned the same way, with the PHPStan it runs on: the package has no lock file, so its CI would fail on the rules of a new release. Bump the package and the root together.
 
 ## Testing
 

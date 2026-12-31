@@ -1088,7 +1088,7 @@
                 ],
                 "returns": {
                     "type": "T | undefined",
-                    "description": "The instance, or `undefined` if there is no hydration data for it."
+                    "description": "The instance, or `undefined` if the callback returned none or there is no hydration data for it."
                 }
             }
         ]
@@ -1096,7 +1096,7 @@
     "mountAll": {
         "kind": "function",
         "name": "mountAll",
-        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. A callback that returns no instance runs once per hydration entry. Calling `mountAll()` again replaces the callback and skips what is mounted.\n\nThe `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component without generated types gets an untyped bag.",
+        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. The same goes for a callback that returns no instance: its `signal` aborts, and it runs again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()` again replaces the callback and skips what is mounted.\n\nThe `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component without generated types gets an untyped bag.",
         "examples": [
             {
                 "language": "typescript",
@@ -1165,6 +1165,18 @@
         "kind": "external",
         "name": "normalizeProps",
         "package": "html-primitives"
+    },
+    "PartFunctions": {
+        "kind": "type",
+        "name": "PartFunctions",
+        "summary": "The `parts` of a component: one function around the getter of a part, typed by Zag's api. It runs on every render and returns the props to spread, usually those of `next()` with changes. A `children` string or number becomes the text of the element, never HTML. A name that is no part of the component is an element of your own, marked like a part.",
+        "examples": [
+            {
+                "language": "ts",
+                "code": "new NavigationMenu({\n    ...props,\n    parts: {\n        link: ({ args, next }) => next({ current: args.value === location.pathname }),\n    },\n});"
+            }
+        ],
+        "declaration": "type PartFunctions<Api> = { [P in PartName<Api> | (string & {})]?: (context: PartContext<Api, GetterArgs<Api, P & string>>) => Attrs; }"
     },
     "PlaceholderValues": {
         "kind": "type",
@@ -1494,6 +1506,18 @@
         "name": "ZagComponent",
         "summary": "A component that runs a Zag machine. Its `render()` spreads the props of every part, one per `get<Part>Props` getter of the api, onto the elements of that part. Create one with `defineComponent()`, and subclass it to change what a part gets.",
         "declaration": "class ZagComponent<Props extends BaseProps = any, Api = any, Part extends string = string> extends Component<Props, Api, Part>",
+        "constructorParams": [
+            {
+                "name": "props",
+                "type": "Props & { parts?: PartFunctions<Api> }",
+                "description": "The props of the machine, and `parts` to change what its parts get, see `PartFunctions`."
+            },
+            {
+                "name": "options",
+                "type": "ComponentOptions",
+                "optional": true
+            }
+        ],
         "properties": [
             {
                 "name": "static zag",
@@ -1658,6 +1682,77 @@
                 "title": "render()"
             },
             {
+                "name": "renderPart",
+                "summary": "Renders one element of a part: its props, with what `parts` makes of them, and its text. A component that renders a part itself calls it, so `parts` reaches that part too.",
+                "signatures": [
+                    {
+                        "signature": "renderPart(part: string, args: Record<string, unknown>, el: HTMLElement, defaults?: PartDefaults): void",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The name of the part, e.g. `itemTrigger`."
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>",
+                                "description": "The arguments of its getter."
+                            },
+                            {
+                                "name": "el",
+                                "type": "HTMLElement",
+                                "description": "The element."
+                            },
+                            {
+                                "name": "defaults",
+                                "type": "PartDefaults",
+                                "optional": true,
+                                "description": "What the component adds to the getter."
+                            }
+                        ],
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "renderPart()"
+            },
+            {
+                "name": "resolvePart",
+                "summary": "What `part` gets for `args`, in the browser and, without `el`, on the server: the props of `getPartProps()` with what `parts` makes of them, and the text.",
+                "signatures": [
+                    {
+                        "signature": "resolvePart(part: string, args: Record<string, unknown>, el?: HTMLElement, defaults?: PartDefaults): { props: Attrs; text?: string } | undefined",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>"
+                            },
+                            {
+                                "name": "el",
+                                "type": "HTMLElement",
+                                "optional": true
+                            },
+                            {
+                                "name": "defaults",
+                                "type": "PartDefaults",
+                                "optional": true,
+                                "default": "{}"
+                            }
+                        ],
+                        "returns": {
+                            "type": "{ props: Attrs; text?: string } | undefined",
+                            "description": "`undefined` for a part without a getter that nothing else gives props or a text."
+                        }
+                    }
+                ],
+                "title": "resolvePart()"
+            },
+            {
                 "name": "textOf",
                 "summary": "The text of `part`, for a part that declares one, see `PartTexts`.",
                 "signatures": [
@@ -1723,7 +1818,7 @@
             },
             {
                 "name": "getPartProps",
-                "summary": "The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change what a part gets, in the browser and in `ssr()` alike. It runs before the props reach the element, on every render, so nothing is written twice.",
+                "summary": "The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change what a part of your component gets, in the browser and in `ssr()` alike. It runs before the props reach the element, on every render, so nothing is written twice. To change a part of one instance, pass `parts` instead, see `PartFunctions`.",
                 "examples": [
                     {
                         "language": "ts",
@@ -1782,36 +1877,6 @@
                 "title": "ssrPartProps()"
             },
             {
-                "name": "withPartProps",
-                "summary": "A subclass that changes the props of some parts, typed by Zag's api. It overrides `getPartProps()`, so the server writes the same. Call it again on the result to add more: the overrides of the last call run last.",
-                "examples": [
-                    {
-                        "language": "ts",
-                        "code": "const HoverTabs = Tabs.withPartProps({\n    trigger: (props, { args, api }) =>\n        mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),\n});\n\nmountAll('tabs', ({ props }) => new HoverTabs(props).init());"
-                    }
-                ],
-                "signatures": [
-                    {
-                        "signature": "withPartProps<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(this: C, overrides: PartOverrides<InstanceType<C>>): C",
-                        "params": [
-                            {
-                                "name": "this",
-                                "type": "C"
-                            },
-                            {
-                                "name": "overrides",
-                                "type": "PartOverrides<InstanceType<C>>",
-                                "description": "One function per part, which gets the props and returns the new ones."
-                            }
-                        ],
-                        "returns": {
-                            "type": "C"
-                        }
-                    }
-                ],
-                "title": "static withPartProps()"
-            },
-            {
                 "name": "ssr",
                 "summary": "Renders an instance on the server: registers its props with `collector` and returns the attributes of every part, to spread on your own elements.",
                 "examples": [
@@ -1822,7 +1887,7 @@
                 ],
                 "signatures": [
                     {
-                        "signature": "ssr<C extends ZagComponent<any, any>, const Own extends string = never>(this: ComponentClass<C>, collector: Collector, props: Partial<PropsOf<C>>, options?: SsrOptions<Own>): SsrResult<ApiOf<C>, PartOf<C> | Own>",
+                        "signature": "ssr<C extends ZagComponent<any, any>, const Own extends string = never>(this: ComponentClass<C>, collector: Collector, props: Partial<PropsOf<C>>, options?: SsrOptions<Own, ApiOf<C>>): SsrResult<ApiOf<C>, PartOf<C> | Own>",
                         "params": [
                             {
                                 "name": "this",
@@ -1840,7 +1905,7 @@
                             },
                             {
                                 "name": "options",
-                                "type": "SsrOptions<Own>",
+                                "type": "SsrOptions<Own, ApiOf<C>>",
                                 "optional": true,
                                 "description": "How the client treats the instance, e.g. `{ stencil: true }` inside a `<template>`."
                             }

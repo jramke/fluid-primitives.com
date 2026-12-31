@@ -32,7 +32,23 @@ list.append(clone);
 mountWithin(clone.root);
 ```
 
-A callback that returns no instance, one that only sets up other components for example, runs once per component. Return the instance, and it mounts again when its markup comes back. A component rendered with `autoMount="{false}"` mounts through `mount` only, also when its markup comes back.
+A callback that returns no instance, one that only sets up other components for example, follows its markup too: it runs again when the markup comes back. The template needs at least one [`ui:part`](/docs/viewhelpers/part) for that. Return the instance if your callback creates one, otherwise it starts a second time.
+
+The callback gets a `signal` that aborts when the instance is destroyed or the markup has left the page. Pass it to every listener a callback without an instance adds, otherwise an element that comes back has the listener twice. It also ends what outlives the markup, such as a listener on `window`, a timer or an observer:
+
+```typescript
+mountAll('ui:navigation', ({ part, signal }) => {
+    window.addEventListener(
+        'scroll',
+        () => part('root')?.toggleAttribute('data-scrolled', window.scrollY > 0),
+        {
+            signal,
+        }
+    );
+});
+```
+
+A component rendered with `autoMount="{false}"` mounts through `mount` only, also when its markup comes back.
 
 A component mounts this way when the `mountAll` of its name already ran on the page and its hydration data is there. Load the entry file of every component the new HTML can contain. A Turbo Drive visit brings the data of the next page in its `<head>`. The server writes the data into the `<head>`, so the components in the HTML of a Turbo Frame or a `fetch()` mount when the page already has their data.
 
