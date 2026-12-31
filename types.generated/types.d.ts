@@ -118,8 +118,10 @@ declare namespace bench {
         deselectable?: boolean;
         translations: {
             clearTriggerLabel: string;
-            itemAnnouncement: string;
-            itemAnnouncementSelected: string;
+            itemAnnouncement: {
+                selected: string;
+                other: string;
+            };
         };
     };
 }
@@ -181,8 +183,10 @@ declare namespace primitives {
         value: string;
         timeout?: number;
         translations: {
-            triggerLabelIdle: string;
-            triggerLabelCopied: string;
+            triggerLabel: {
+                idle: string;
+                copied: string;
+            };
         };
     };
     export type CollapsibleHydrationProps = {
@@ -229,8 +233,10 @@ declare namespace primitives {
         translations: {
             triggerLabel: string;
             clearTriggerLabel: string;
-            resultsCount: string;
-            resultsCountOne: string;
+            resultsCount: {
+                one: string;
+                other: string;
+            };
             noResults: string;
             loading: string;
         };
@@ -509,8 +515,10 @@ declare namespace primitives {
         autoComplete?: Jramke.FluidPrimitives.Enum.PasswordAutoComplete;
         ignorePasswordManagers?: boolean;
         translations: {
-            visibilityTriggerLabelHidden: string;
-            visibilityTriggerLabelVisible: string;
+            visibilityTrigger: {
+                hidden: string;
+                visible: string;
+            };
         };
     };
     export type PopoverHydrationProps = {
@@ -568,8 +576,10 @@ declare namespace primitives {
         deselectable?: boolean;
         translations: {
             clearTriggerLabel: string;
-            itemAnnouncement: string;
-            itemAnnouncementSelected: string;
+            itemAnnouncement: {
+                selected: string;
+                other: string;
+            };
         };
     };
     export type SliderHydrationProps = {
@@ -782,8 +792,10 @@ declare namespace ui {
         value: string;
         timeout?: number;
         translations: {
-            triggerLabelIdle: string;
-            triggerLabelCopied: string;
+            triggerLabel: {
+                idle: string;
+                copied: string;
+            };
         };
     };
     export type CollapsibleHydrationProps = {
@@ -830,8 +842,10 @@ declare namespace ui {
         translations: {
             triggerLabel: string;
             clearTriggerLabel: string;
-            resultsCount: string;
-            resultsCountOne: string;
+            resultsCount: {
+                one: string;
+                other: string;
+            };
             noResults: string;
             loading: string;
         };
@@ -1117,8 +1131,10 @@ declare namespace ui {
         autoComplete?: Jramke.FluidPrimitives.Enum.PasswordAutoComplete;
         ignorePasswordManagers?: boolean;
         translations: {
-            visibilityTriggerLabelHidden: string;
-            visibilityTriggerLabelVisible: string;
+            visibilityTrigger: {
+                hidden: string;
+                visible: string;
+            };
         };
     };
     export type PopoverHydrationProps = {
@@ -1127,6 +1143,7 @@ declare namespace ui {
             [key: string]: string;
         };
         modal?: boolean;
+        portalled?: boolean;
         autoFocus?: boolean;
         restoreFocus?: boolean;
         closeOnInteractOutside?: boolean;
@@ -1175,8 +1192,10 @@ declare namespace ui {
         deselectable?: boolean;
         translations: {
             clearTriggerLabel: string;
-            itemAnnouncement: string;
-            itemAnnouncementSelected: string;
+            itemAnnouncement: {
+                selected: string;
+                other: string;
+            };
         };
     };
     export type SliderHydrationProps = {

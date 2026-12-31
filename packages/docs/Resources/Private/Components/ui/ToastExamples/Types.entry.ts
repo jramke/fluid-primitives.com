@@ -11,8 +11,8 @@ const toasts = {
     error: { title: 'Payment failed', description: 'Your card was declined. Try another one.' },
 };
 
-mountAll('ui:toastExamples.types', ({ part, signal }) => {
-    part('actions')?.addEventListener(
+mountAll('ui:toastExamples.types', ({ optionalPart, signal }) => {
+    optionalPart('actions')?.addEventListener(
         'click',
         event => {
             const type = (event.target as Element).closest<HTMLElement>('[data-type]')?.dataset

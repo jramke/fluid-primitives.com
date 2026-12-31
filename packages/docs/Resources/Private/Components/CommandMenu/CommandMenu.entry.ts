@@ -112,30 +112,35 @@ class CommandMenu {
     }
 
     initCombobox() {
-        const combobox = mount('ui:combobox', `combobox-${this.rootId}`, ({ props, part }) => {
-            this.statusEl = part('statusText');
-            const combobox = new Combobox({
-                ...props,
-                open: true,
-                positioning: {
-                    gutter: 0,
-                },
-                inputBehavior: 'autohighlight',
-                onInputValueChange: (details: InputValueChangeDetails) => {
-                    if (details.reason === 'input-change') this.debouncedSearch(details.inputValue);
-                },
-                onSelect: (details: SelectionDetails) => {
-                    if (!details.itemValue) return;
-                    // a page of this site only: the value comes from a JSON response, and `javascript:` would run
-                    const url = new URL(details.itemValue, window.location.origin);
-                    if (url.origin !== window.location.origin) return;
-                    window.location.href = url.href;
-                    this.dialog.api.setOpen(false);
-                },
-            });
-            combobox.init();
-            return combobox;
-        });
+        const combobox = mount(
+            'ui:combobox',
+            `combobox-${this.rootId}`,
+            ({ props, optionalPart }) => {
+                this.statusEl = optionalPart('statusText');
+                const combobox = new Combobox({
+                    ...props,
+                    open: true,
+                    positioning: {
+                        gutter: 0,
+                    },
+                    inputBehavior: 'autohighlight',
+                    onInputValueChange: (details: InputValueChangeDetails) => {
+                        if (details.reason === 'input-change')
+                            this.debouncedSearch(details.inputValue);
+                    },
+                    onSelect: (details: SelectionDetails) => {
+                        if (!details.itemValue) return;
+                        // a page of this site only: the value comes from a JSON response, and `javascript:` would run
+                        const url = new URL(details.itemValue, window.location.origin);
+                        if (url.origin !== window.location.origin) return;
+                        window.location.href = url.href;
+                        this.dialog.api.setOpen(false);
+                    },
+                });
+                combobox.init();
+                return combobox;
+            }
+        );
 
         if (!combobox) throw new Error('Combobox initialization failed');
 
@@ -149,7 +154,7 @@ class CommandMenu {
                 onOpenChange: details => {
                     if (details.open) {
                         requestAnimationFrame(() => {
-                            this.combobox.part<HTMLInputElement>('input')?.focus();
+                            this.combobox.optionalPart<HTMLInputElement>('input')?.focus();
                         });
                     } else {
                         this.combobox.api.setInputValue('');
@@ -171,7 +176,7 @@ class CommandMenu {
     }
 
     updateItems(items: SearchResultItem[]) {
-        const listEl = this.combobox.part<HTMLElement>('list');
+        const listEl = this.combobox.optionalPart<HTMLElement>('list');
         if (!listEl) return;
 
         this.insertedGroups.forEach(el => el.remove());
@@ -192,12 +197,12 @@ class CommandMenu {
                 value: groupName,
             });
 
-            const labelEl = group.part<HTMLElement>('group-label');
+            const labelEl = group.optionalPart<HTMLElement>('group-label');
             if (labelEl) labelEl.textContent = groupName;
 
             for (const { value, title, trail } of groupItems) {
                 const item = new Template(this.combobox, 'itemTemplate', { value });
-                const titleEl = item.part<HTMLElement>('title');
+                const titleEl = item.optionalPart<HTMLElement>('title');
                 titleEl?.replaceChildren(
                     ...(trail ?? [title]).flatMap((part, i) =>
                         i === 0

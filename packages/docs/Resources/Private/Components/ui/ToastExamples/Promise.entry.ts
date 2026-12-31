@@ -1,8 +1,8 @@
 import { mountAll } from 'fluid-primitives';
 import { toast } from '../Toaster/Toaster.entry';
 
-mountAll('ui:toastExamples.promise', ({ part, signal }) => {
-    part('actions')?.addEventListener(
+mountAll('ui:toastExamples.promise', ({ optionalPart, signal }) => {
+    optionalPart('actions')?.addEventListener(
         'click',
         () => {
             const sending = new Promise(resolve => setTimeout(resolve, 2000));

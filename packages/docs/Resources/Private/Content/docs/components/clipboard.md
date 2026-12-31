@@ -47,21 +47,23 @@ Set `timeout` in milliseconds to change how long the copied state stays. The but
 
 ### Localization
 
-The trigger labels for the idle and the copied state ship in the language file and follow the site language. Pass `translations` with one string per state to override them for one clipboard.
+The trigger labels for the idle and the copied state ship in the language file and follow the site language. Pass `translations` with a text per state to override them for one clipboard.
 
 ```html
 <f:variable
     name="clipboardTranslations"
     value="{
-        triggerLabelIdle: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:clipboard.copy\')}',
-        triggerLabelCopied: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:clipboard.copied\')}'
+        triggerLabel: {
+            idle: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:clipboard.copy\')}',
+            copied: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:clipboard.copied\')}'
+        }
     }"
 />
 
 <ui:clipboard.root value="SUMMER24" translations="{clipboardTranslations}"> ... </ui:clipboard.root>
 ```
 
-A client script passes a `triggerLabel` function of the copied state instead of the two strings.
+A client script can pass a function of the copied state as `triggerLabel` instead.
 
 ## API Reference
 

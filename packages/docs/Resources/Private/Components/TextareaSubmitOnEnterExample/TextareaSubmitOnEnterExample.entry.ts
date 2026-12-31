@@ -1,7 +1,7 @@
 import { mountAll } from 'fluid-primitives';
 
-mountAll('ui:textareaSubmitOnEnterExample', ({ part, signal }) => {
-    const form = part<HTMLFormElement>('form');
+mountAll('ui:textareaSubmitOnEnterExample', ({ optionalPart, signal }) => {
+    const form = optionalPart<HTMLFormElement>('form');
     if (!form) return;
 
     form.addEventListener(

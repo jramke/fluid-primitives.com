@@ -22,7 +22,7 @@ mount('ui:select', 'select-with-tabs', ({ props }) => {
 
     function showCategory(tabs: Tabs, category: string) {
         const panel = tabs.parts('content').find(el => el.dataset.value === category);
-        const listEl = select.part('list');
+        const listEl = select.optionalPart('list');
         if (panel && listEl) panel.append(listEl);
         tabs.api.syncTabIndex();
 

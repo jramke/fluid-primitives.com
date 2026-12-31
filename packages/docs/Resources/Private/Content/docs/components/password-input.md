@@ -66,14 +66,16 @@ Put one `passwordInput.indicator` per state into the visibility trigger. The one
 
 ### Localization
 
-The labels of the visibility trigger ship in the language file and follow the site language. Pass `translations` to override them for one password input: `visibilityTriggerLabelHidden` is read while the password is hidden ("Show password"), `visibilityTriggerLabelVisible` while it is shown.
+The labels of the visibility trigger ship in the language file and follow the site language. Pass `translations` to override them for one password input: the `hidden` text of `visibilityTrigger` is read while the password is hidden ("Show password"), the `visible` one while it is shown.
 
 ```html
 <f:variable
     name="passwordTranslations"
     value="{
-        visibilityTriggerLabelHidden: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:forms.pin.show\')}',
-        visibilityTriggerLabelVisible: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:forms.pin.hide\')}'
+        visibilityTrigger: {
+            hidden: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:forms.pin.show\')}',
+            visible: '{f:translate(key: \'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:forms.pin.hide\')}'
+        }
     }"
 />
 

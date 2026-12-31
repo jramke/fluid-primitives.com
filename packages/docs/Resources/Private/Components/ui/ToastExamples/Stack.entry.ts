@@ -6,9 +6,9 @@ const wishlistToast = mount('ui:toaster', 'stack-toaster', ({ props }) =>
 )!.store;
 const products = ['Linen shirt', 'Canvas tote', 'Wool scarf', 'Leather belt'];
 
-mountAll('ui:toastExamples.stack', ({ part, signal }) => {
+mountAll('ui:toastExamples.stack', ({ optionalPart, signal }) => {
     let added = 0;
-    part('actions')?.addEventListener(
+    optionalPart('actions')?.addEventListener(
         'click',
         () => {
             wishlistToast.create({

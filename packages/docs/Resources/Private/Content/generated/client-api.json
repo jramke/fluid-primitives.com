@@ -193,7 +193,7 @@
         "examples": [
             {
                 "language": "typescript",
-                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.part('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
+                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.optionalPart('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
             }
         ],
         "declaration": "abstract class Component<Props extends BaseProps = any, Api = any> extends BaseComponent<Props, Api>",
@@ -993,7 +993,7 @@
         "examples": [
             {
                 "language": "typescript",
-                "code": "class SearchCombobox extends Combobox {\n    render() {\n        super.render();\n        const status = (this as PartOwner).part('statusText');\n    }\n}"
+                "code": "class SearchCombobox extends Combobox {\n    render() {\n        super.render();\n        const status = (this as PartOwner).optionalPart('statusText');\n    }\n}"
             }
         ],
         "members": [
@@ -1010,8 +1010,13 @@
             },
             {
                 "name": "part",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T",
+                "description": "The first element of a part of the instance. Throws when there is none: `optionalPart()` is for a part that can be missing."
+            },
+            {
+                "name": "optionalPart",
                 "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T | null",
-                "description": "The first element of a part of the instance, or `null`."
+                "description": "The first element of a part of the instance, or `null` when there is none, see `part()`."
             },
             {
                 "name": "parts",
@@ -1263,10 +1268,29 @@
         "methods": [
             {
                 "name": "part",
-                "summary": "Finds the first element of `part` inside the clone.",
+                "summary": "Finds the first element of `part` inside the clone. Throws when there is none: `optionalPart()` is for a part that can be missing.",
                 "signatures": [
                     {
-                        "signature": "part<T extends Element = HTMLElement>(part: string): T | null",
+                        "signature": "part<T extends Element = HTMLElement>(part: string): T",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            }
+                        ],
+                        "returns": {
+                            "type": "T"
+                        }
+                    }
+                ],
+                "title": "part()"
+            },
+            {
+                "name": "optionalPart",
+                "summary": "Finds the first element of `part` inside the clone, or `null` when there is none.",
+                "signatures": [
+                    {
+                        "signature": "optionalPart<T extends Element = HTMLElement>(part: string): T | null",
                         "params": [
                             {
                                 "name": "part",
@@ -1278,7 +1302,7 @@
                         }
                     }
                 ],
-                "title": "part()"
+                "title": "optionalPart()"
             },
             {
                 "name": "parts",

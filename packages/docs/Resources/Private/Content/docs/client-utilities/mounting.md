@@ -37,10 +37,10 @@ A callback that returns no instance, one that only sets up other components for 
 The callback gets a `signal` that aborts when the instance is destroyed or the markup has left the page. Pass it to every listener a callback without an instance adds, otherwise an element that comes back has the listener twice. It also ends what outlives the markup, such as a listener on `window`, a timer or an observer:
 
 ```typescript
-mountAll('ui:navigation', ({ part, signal }) => {
+mountAll('ui:navigation', ({ optionalPart, signal }) => {
     window.addEventListener(
         'scroll',
-        () => part('root')?.toggleAttribute('data-scrolled', window.scrollY > 0),
+        () => optionalPart('root')?.toggleAttribute('data-scrolled', window.scrollY > 0),
         {
             signal,
         }

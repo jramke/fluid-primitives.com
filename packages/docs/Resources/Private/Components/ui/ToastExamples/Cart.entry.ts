@@ -6,7 +6,7 @@ import { Toaster } from 'fluid-primitives/toaster';
 class CartToast extends Toast {
     render() {
         super.render();
-        const imageEl = (this as PartOwner).part<HTMLImageElement>('image');
+        const imageEl = (this as PartOwner).optionalPart<HTMLImageElement>('image');
         const image = this.machine.service.prop('meta')?.image;
         if (imageEl && image && imageEl.getAttribute('src') !== image) imageEl.src = image;
     }
@@ -22,8 +22,8 @@ const cartToast = mount('ui:toaster', 'cart-toaster', ({ props }) =>
     new CartToaster(props).init()
 )!.store;
 
-mountAll('ui:toastExamples.cart', ({ part, signal }) => {
-    part('actions')?.addEventListener(
+mountAll('ui:toastExamples.cart', ({ optionalPart, signal }) => {
+    optionalPart('actions')?.addEventListener(
         'click',
         event => {
             const product = (event.target as Element).closest<HTMLElement>('[data-image]')?.dataset;

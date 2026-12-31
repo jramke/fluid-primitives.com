@@ -136,19 +136,19 @@ class Counter extends Component<Props, Api> {
     }
 
     render() {
-        const valueEl = this.part('value');
+        const valueEl = this.optionalPart('value');
         if (valueEl) this.spreadProps(valueEl, this.api.getValueProps());
 
-        const incEl = this.part('inc');
+        const incEl = this.optionalPart('inc');
         if (incEl) this.spreadProps(incEl, this.api.getIncProps());
 
-        const decEl = this.part('dec');
+        const decEl = this.optionalPart('dec');
         if (decEl) this.spreadProps(decEl, this.api.getDecProps());
 
-        const startEl = this.part('start');
+        const startEl = this.optionalPart('start');
         if (startEl) this.spreadProps(startEl, this.api.getStartProps());
 
-        const stopEl = this.part('stop');
+        const stopEl = this.optionalPart('stop');
         if (stopEl) this.spreadProps(stopEl, this.api.getStopProps());
     }
 }

@@ -28,11 +28,11 @@ mountAll('ui:navigation', ({ props, signal }) => {
         if (hovered) {
             sessionStorage.setItem(
                 'sidebar-scroll-top',
-                scrollArea.part('viewport')?.scrollTop.toString() ?? '0'
+                scrollArea.optionalPart('viewport')?.scrollTop.toString() ?? '0'
             );
             sessionStorage.setItem(
                 'sidebar-thumb-height',
-                scrollArea.part('root')?.style.getPropertyValue('--thumb-height') ?? ''
+                scrollArea.optionalPart('root')?.style.getPropertyValue('--thumb-height') ?? ''
             );
             sessionStorage.setItem(
                 'sidebar-thumb-transform',

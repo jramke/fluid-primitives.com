@@ -139,15 +139,27 @@ Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrati
 
 ### Find parts with `part()` and `parts()`
 
-- In a component class, `this.getElement(part)` is `this.part(part)`, `getElements` is `this.parts(part)`.
-- A mount callback gets `part` and `parts`: `mountAll('ui:gallery', ({ part }) => part('image'))`.
+- In a component class, `this.getElement(part)` is `this.optionalPart(part)`, which returns `null` for a missing element. `this.part(part)` throws then. `getElements` is `this.parts(part)`.
+- A mount callback gets `part`, `optionalPart` and `parts`: `mountAll('ui:gallery', ({ part }) => part('image'))`.
 - Part names are camelCase: `part('nextTrigger')`.
-- `ComponentHydrator` is gone. `part()`, `parts()` and `selector()` are on the component and in the mount callback. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`. It finds a mounted component, so a `mountAll` callback that returns none is not found: do the work in that callback.
+- `ComponentHydrator` is gone. `part()`, `optionalPart()`, `parts()` and `selector()` are on the component and in the mount callback. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`. It finds a mounted component, so a `mountAll` callback that returns none is not found: do the work in that callback.
 - A `Template` takes the component itself, or the data of the mount callback: `new Template(combobox, 'itemTemplate', { value })`.
 - On a primitive, TypeScript only accepts its own parts. Find a part you added with the `part` of the callback, or with `(this as PartOwner).part('statusText')` in a class that extends the primitive.
 - `stamp()` has no replacement. Clone a `Template` for an element you add in the browser, or set the attribute that `ui:part` renders yourself: `data-gallery-image` with the `id` of the instance.
 
 See [Parts](/docs/client-utilities/parts).
+
+### Pass the texts of a state as one entry
+
+A label that depends on a state is one entry of `translations` with a text per state. The ids of the language file stay the same.
+
+| Before                                                                        | After                                                |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Clipboard `triggerLabelIdle`, `triggerLabelCopied`                            | `triggerLabel: {idle: '...', copied: '...'}`         |
+| PasswordInput `visibilityTriggerLabelHidden`, `visibilityTriggerLabelVisible` | `visibilityTrigger: {hidden: '...', visible: '...'}` |
+| Select `itemAnnouncement`, `itemAnnouncementSelected`                         | `itemAnnouncement: {other: '...', selected: '...'}`  |
+
+See [Translations](/docs/client-utilities/translations).
 
 ### Call `init()` on every component
 

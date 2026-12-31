@@ -45,13 +45,13 @@ function getSearchState(api: AsyncListApi<CityResult>): SearchState {
     return api.filter.trim() ? { status: 'empty' } : { status: 'idle' };
 }
 
-mount('ui:combobox', 'async-search-grouped', ({ props, part }) => {
+mount('ui:combobox', 'async-search-grouped', ({ props, optionalPart }) => {
     const searchUrl = props.searchUrl as string;
     let insertedGroups: HTMLElement[] = [];
     let combobox: Combobox;
 
     function updateItems(items: CityResult[]) {
-        const listEl = combobox.part<HTMLElement>('list');
+        const listEl = combobox.optionalPart<HTMLElement>('list');
         if (!listEl) return;
 
         insertedGroups.forEach(el => el.remove());
@@ -74,12 +74,12 @@ mount('ui:combobox', 'async-search-grouped', ({ props, part }) => {
             // each group's content/label pair via id/aria-labelledby (spreadPropsByValue('itemGroup', ...)).
             const group = new Template(combobox, 'groupTemplate', { value: country });
 
-            const labelEl = group.part<HTMLElement>('group-label');
+            const labelEl = group.optionalPart<HTMLElement>('group-label');
             if (labelEl) labelEl.textContent = country;
 
             for (const { value, title } of countryItems) {
                 const item = new Template(combobox, 'itemTemplate', { value });
-                const titleEl = item.part<HTMLElement>('title');
+                const titleEl = item.optionalPart<HTMLElement>('title');
                 if (titleEl) titleEl.textContent = title;
                 group.root.appendChild(item);
             }
@@ -97,8 +97,8 @@ mount('ui:combobox', 'async-search-grouped', ({ props, part }) => {
     const searchState = new DelayedIndicator<SearchState>({
         isTransient: s => s.status === 'loading',
         onChange: state => {
-            const spinnerEl = part('statusSpinner');
-            const textEl = part('statusText');
+            const spinnerEl = optionalPart('statusSpinner');
+            const textEl = optionalPart('statusText');
             if (!spinnerEl || !textEl) return;
 
             const hasResults = state.status === 'results';

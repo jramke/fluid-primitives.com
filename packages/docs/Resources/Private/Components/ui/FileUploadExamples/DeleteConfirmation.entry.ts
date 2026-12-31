@@ -15,10 +15,10 @@ mount('ui:fileUpload', 'delete-confirm', ({ props }) => {
     let pending: PendingDeletion | null = null;
     let pendingFileNameEl: HTMLElement | null = null;
 
-    const dialog = mount('ui:dialog', props.id, ({ props, part, signal }) => {
+    const dialog = mount('ui:dialog', props.id, ({ props, optionalPart, signal }) => {
         const instance = new Dialog(props).init();
-        pendingFileNameEl = part('pendingFileName');
-        part('confirmTrigger')?.addEventListener(
+        pendingFileNameEl = optionalPart('pendingFileName');
+        optionalPart('confirmTrigger')?.addEventListener(
             'click',
             () => {
                 if (pending) fileUpload.api.deleteFile(pending.file, pending.type);

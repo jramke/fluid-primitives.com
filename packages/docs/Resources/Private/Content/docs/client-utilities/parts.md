@@ -2,11 +2,11 @@
 
 **Find the parts of one component instance in the DOM.**
 
-The server marks the parts with [`ui:part`](/docs/viewhelpers/part), the client finds them by name with `part()` and `parts()`.
+The server marks the parts with [`ui:part`](/docs/viewhelpers/part), the client finds them by name with `part()`, `optionalPart()` and `parts()`.
 
 ## Usage
 
-The `mountAll` callback hands you `part` and `parts` for the current instance:
+The `mountAll` callback hands you the functions for the current instance:
 
 ```typescript
 import { mountAll } from 'fluid-primitives';
@@ -14,7 +14,6 @@ import { mountAll } from 'fluid-primitives';
 mountAll('ui:productGallery', ({ part, parts, signal }) => {
     const thumbnails = parts<HTMLButtonElement>('thumbnail');
     const image = part<HTMLImageElement>('image');
-    if (!image) return;
 
     thumbnails.forEach(thumbnail => {
         thumbnail.addEventListener(
@@ -28,9 +27,9 @@ mountAll('ui:productGallery', ({ part, parts, signal }) => {
 });
 ```
 
-`part()` returns the first matching element or `null`, `parts()` every match. Both search the whole document, so content that was portaled elsewhere is found too. Pass an element as the second argument to narrow the search to it.
+`part()` returns the first matching element and throws when there is none, so a typo in a name shows right away. `optionalPart()` returns `null` then, for a part a template can leave out. `parts()` returns every match. All three search the whole document, so content that was portaled elsewhere is found too. Pass an element as the second argument to narrow the search to it.
 
-Every `Component` instance has the same two methods, for example `combobox.part('list')`. On a primitive, TypeScript only accepts the parts of that primitive. Find a part you added to one with the `part` of the callback, which takes any name:
+Every `Component` instance has the same methods, for example `combobox.part('list')`. On a primitive, TypeScript only accepts the parts of that primitive. Find a part you added to one with the `part` of the callback, which takes any name:
 
 ```typescript
 mountAll('ui:combobox', ({ props, part }) => {
@@ -50,7 +49,7 @@ import { Combobox } from 'fluid-primitives/combobox';
 class SearchCombobox extends Combobox {
     render() {
         super.render();
-        const status = (this as PartOwner).part('statusText');
+        const status = (this as PartOwner).optionalPart('statusText');
         if (status) status.textContent = `${this.api.collection.size} results`;
     }
 }

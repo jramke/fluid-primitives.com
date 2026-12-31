@@ -2,7 +2,7 @@
 
 **Turns the texts of a `translations` prop into the functions a state machine wants.**
 
-Many translations depend on state: the name of a file, the number of a page, the item a screen reader announces. A machine wants a function for those, but Fluid has no callbacks. A template writes a text with `%placeholders%` instead, a client script passes the function, and `resolveTranslations()` makes both the same function.
+Many translations depend on state: the name of a file, the number of a page, the item a screen reader announces. A machine wants a function for those, but Fluid has no callbacks. A template writes a text with `%placeholders%` instead, a client script can pass the text or the function.
 
 ## Usage
 
@@ -30,6 +30,31 @@ mountAll('primitives:pagination', ({ props }) =>
     }).init()
 );
 ```
+
+## Give each state its own text
+
+A text that depends on a state can be one text per case. Cases you leave out keep the text of the language file:
+
+```html
+<ui:clipboard.root
+    value="SUMMER24"
+    translations="{triggerLabel: {idle: 'Copy the code', copied: 'Code copied'}}"
+>
+    ...
+</ui:clipboard.root>
+```
+
+| Component     | Translation         | Cases               | Placeholders             |
+| ------------- | ------------------- | ------------------- | ------------------------ |
+| Clipboard     | `triggerLabel`      | `idle`, `copied`    |                          |
+| PasswordInput | `visibilityTrigger` | `hidden`, `visible` |                          |
+| Select        | `itemAnnouncement`  | `selected`, `other` | `%label%`, `%value%`     |
+| Combobox      | `resultsCount`      | plural forms        | `%count%`                |
+| FileUpload    | `filesAdded`        | plural forms        | `%fileNames%`, `%count%` |
+
+The plural forms are those of the `lang` of your `<html>`: `one` and `other` in English and German, also `few` and `many` in Polish. A form without a text takes `other`, so always write that one. Write the number as `%count%` in every form, `one` covers 21 and 31 too in some languages.
+
+A single text, `triggerLabel: 'Copy the code'`, covers every case.
 
 ## Build a component with translations
 

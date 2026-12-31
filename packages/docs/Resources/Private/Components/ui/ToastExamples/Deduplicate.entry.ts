@@ -9,9 +9,9 @@ const shake = [
     { transform: 'translateX(0)' },
 ];
 
-mountAll('ui:toastExamples.deduplicate', ({ part, signal }) => {
+mountAll('ui:toastExamples.deduplicate', ({ optionalPart, signal }) => {
     let saves = 0;
-    part('actions')?.addEventListener(
+    optionalPart('actions')?.addEventListener(
         'click',
         () => {
             if (!toast.isVisible('draft')) saves = 0;

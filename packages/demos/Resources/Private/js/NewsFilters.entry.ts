@@ -9,8 +9,8 @@ mount('ui:datePicker', 'news-date', ({ props }) => {
     const datePicker: DatePicker = new DatePicker({
         ...props,
         onValueChange: ({ value }) => {
-            const start = datePicker.part<HTMLInputElement>('periodStart');
-            const end = datePicker.part<HTMLInputElement>('periodEnd');
+            const start = datePicker.optionalPart<HTMLInputElement>('periodStart');
+            const end = datePicker.optionalPart<HTMLInputElement>('periodEnd');
             if (!start || !end) return;
 
             // ISO dates, whatever format the site shows
@@ -23,7 +23,7 @@ mount('ui:datePicker', 'news-date', ({ props }) => {
         },
         onOpenChange: ({ open }) => {
             if (!open && datePicker.api.value.length === 1) {
-                datePicker.part<HTMLInputElement>('periodStart')?.form?.requestSubmit();
+                datePicker.optionalPart<HTMLInputElement>('periodStart')?.form?.requestSubmit();
             }
         },
     });
@@ -33,16 +33,16 @@ mount('ui:datePicker', 'news-date', ({ props }) => {
 // The hidden select holds the value the form submits, it changes after the Select
 mount('ui:select', 'news-category', ({ props }) => {
     const select = new Select(props).init();
-    const hiddenSelect = select.part<HTMLSelectElement>('hiddenSelect');
+    const hiddenSelect = select.optionalPart<HTMLSelectElement>('hiddenSelect');
     hiddenSelect?.addEventListener('change', () => hiddenSelect.form?.requestSubmit());
     return select;
 });
 
 // An input has no clear button of its own
-mount('ui:input', 'news-search', ({ props, part }) => {
+mount('ui:input', 'news-search', ({ props, optionalPart }) => {
     const search = new Input(props).init();
-    part('clear')?.addEventListener('click', () => {
-        const input = search.part<HTMLInputElement>('input');
+    optionalPart('clear')?.addEventListener('click', () => {
+        const input = search.optionalPart<HTMLInputElement>('input');
         if (!input) return;
         input.value = '';
         input.form?.requestSubmit();

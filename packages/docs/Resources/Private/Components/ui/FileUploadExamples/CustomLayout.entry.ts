@@ -13,7 +13,7 @@ class FileUploadWithCounter extends FileUpload {
     }
 
     private updateFilesCounter() {
-        const counterEl = this.part<HTMLElement>('filesCounter');
+        const counterEl = this.optionalPart<HTMLElement>('filesCounter');
         if (!counterEl) return;
 
         counterEl.textContent = `${this.api.acceptedFiles.length} / ${this.machine.prop('maxFiles')} files selected`;
@@ -30,7 +30,7 @@ class FileUploadWithCounter extends FileUpload {
      */
     private updateItemModifiedDates() {
         this.parts<HTMLElement>('item').forEach(itemEl => {
-            const dateEl = this.part<HTMLElement>('itemModifiedDate', itemEl);
+            const dateEl = this.optionalPart<HTMLElement>('itemModifiedDate', itemEl);
             const value = itemEl.dataset.value;
             if (!dateEl || !value) return;
 

@@ -120,7 +120,7 @@ Set `popupType="{f:constant(name: 'Jramke\FluidPrimitives\Enum\PopupType::Dialog
 
 ### Localization
 
-The labels of the trigger and the clear button, and what screen readers hear while you type (the number of results, no results, loading), ship in the language file and follow the site language. Pass `translations` to override them for one combobox. `resultsCount` takes a text with a `%count%` placeholder, `resultsCountOne` the text for exactly one result, and an empty text turns that announcement off.
+The labels of the trigger and the clear button, and what screen readers hear while you type (the number of results, no results, loading), ship in the language file and follow the site language. Pass `translations` to override them for one combobox. `resultsCount` takes a text with a `%count%` placeholder or [one per plural form](/docs/client-utilities/translations#content-give-each-state-its-own-text), `{one: '%count% match', other: '%count% matches'}`, and an empty text turns that announcement off.
 
 ```html
 <f:variable

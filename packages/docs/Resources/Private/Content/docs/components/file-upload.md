@@ -91,7 +91,7 @@ Add several `itemPreview` parts to the item template, each with a `match` MIME t
 
 ### Translate the labels
 
-`FileUpload` translates five texts: `dropzone` (the `aria-label` of the dropzone), `itemPreview` (the `alt` text of a preview image), `deleteFile` (the `aria-label` of a delete button), and what a screen reader hears when files change: `filesAdded` and `fileDeleted`. `itemPreview`, `deleteFile` and `fileDeleted` take a `%fileName%` placeholder, which the browser replaces with the name of the file, and `filesAdded` takes `%fileNames%`, the names of all files added at once:
+`FileUpload` translates five texts: `dropzone` (the `aria-label` of the dropzone), `itemPreview` (the `alt` text of a preview image), `deleteFile` (the `aria-label` of a delete button), and what a screen reader hears when files change: `filesAdded` and `fileDeleted`. `itemPreview`, `deleteFile` and `fileDeleted` take a `%fileName%` placeholder, which the browser replaces with the name of the file, and `filesAdded` takes `%fileNames%`, the names of all files added at once, and `%count%`:
 
 ```html
 <ui:fileUpload.root

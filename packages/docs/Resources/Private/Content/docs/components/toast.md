@@ -222,8 +222,8 @@ export function showFlashMessages(
     );
 }
 
-mountAll('ui:flashMessages', ({ part }) => {
-    const script = part('messages');
+mountAll('ui:flashMessages', ({ optionalPart }) => {
+    const script = optionalPart('messages');
     if (!script) return;
 
     showFlashMessages(JSON.parse(script.textContent ?? '[]'));

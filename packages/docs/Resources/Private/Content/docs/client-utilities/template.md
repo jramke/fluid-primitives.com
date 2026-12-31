@@ -28,8 +28,7 @@ import { Template } from 'fluid-primitives';
 for (const { value, title } of cities) {
     const instance = new Template(combobox, 'itemTemplate', { value });
 
-    const titleEl = instance.part('title');
-    if (titleEl) titleEl.textContent = title;
+    instance.part('title').textContent = title;
 
     listEl.appendChild(instance);
 }
