@@ -20,6 +20,8 @@ This renders:
 
 The attribute is `data-<component>-<part>`, the convention Zag.js uses for its own parts, and its value is the root id of the component. The client finds the part with `this.part('addToBasket')`, or `part('addToBasket')` in a `mountAll()` callback, CSS with `[data-product-card-add-to-basket]`. Zag.js adds the ids the ARIA links need when the component hydrates.
 
+The attribute is in kebab-case by the rule of Zag.js, which has no dash between a digit and a capital: the part `step2Label` renders `data-product-card-step2label`.
+
 ## Mark one of many parts
 
 Pass a `value` for parts that repeat, such as accordion items or tab panels. It also renders `data-value`:

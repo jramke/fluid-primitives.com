@@ -33,6 +33,8 @@ Part names are camelCase, like everywhere else. The rendered attribute is `data-
 <button {ui:part(name: 'nextTrigger')}>Next</button>
 ```
 
+A digit and a capital, or several capitals, are named as Zag.js does it: the part `step2Label` of a `card` renders `data-card-step2label`, not `data-card-step2-label`. The part names in `{context}` follow the same rule. Change your CSS and those expressions if you have such a name.
+
 `ui:part` renders no `data-scope` and `data-part`. Update CSS that selects your own parts by those attributes: `[data-scope=carousel][data-part=container]` becomes `[data-carousel-container]`.
 
 A per-item value goes into its own `value` argument, which also renders `data-value`: `{ui:part(name: 'item', value: item.value, data: refData)}`. See [ui:part](/docs/viewhelpers/part).
