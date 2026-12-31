@@ -66,7 +66,7 @@ mountAll('ui:tabs', ({ props }) =>
 );
 ```
 
-A name that is no part of the primitive is an element of your own, marked with [`ui:part`](/docs/viewhelpers/part). `parts` starts when the component hydrates, so write what has to be there before in the template. It reaches the parts the server rendered, your `Template` clones and what a primitive builds in the browser, such as the calendar grid of a DatePicker (`tableHead` is a weekday, `dayTableCellTrigger`, `monthTableCellTrigger` and `yearTableCellTrigger` what you click in each view) and the files of a FileUpload, whose functions get the `file` in `args`. Pagination, Toaster and the stored files of a FileUpload render outside of it.
+A name that is no part of the primitive is an element of your own, marked with [`ui:part`](/docs/viewhelpers/part). `parts` starts when the component hydrates, so write what has to be there before in the template. It reaches the parts the server rendered, your `Template` clones and what a primitive builds in the browser, such as the calendar grid of a DatePicker (`tableHeader` is a weekday, `dayTableCellTrigger`, `monthTableCellTrigger` and `yearTableCellTrigger` what you click in each view) and the files of a FileUpload, whose functions get the `file` in `args`. Pagination, Toaster and the stored files of a FileUpload render outside of it.
 
 ## Markers
 

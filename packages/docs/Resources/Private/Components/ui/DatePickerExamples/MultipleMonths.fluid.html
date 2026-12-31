@@ -23,7 +23,7 @@
                         <div class="flex gap-4">
                             <f:for each="{months}" as="offset">
                                 <ui:datePicker.table view="day" offset="{offset}">
-                                    <ui:datePicker.tableHeader />
+                                    <ui:datePicker.tableHead />
                                     <ui:datePicker.tableBody />
                                 </ui:datePicker.table>
                             </f:for>
@@ -31,7 +31,7 @@
                     </f:then>
                     <f:else>
                         <ui:datePicker.table view="{view}">
-                            <ui:datePicker.tableHeader />
+                            <ui:datePicker.tableHead />
                             <ui:datePicker.tableBody />
                         </ui:datePicker.table>
                     </f:else>
