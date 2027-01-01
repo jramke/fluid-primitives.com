@@ -8,7 +8,7 @@ mountAll('ui:checkboxGroupExamples.selectAll', ({ props }) => {
     let group: CheckboxGroup | undefined;
     let selectAllCheckbox: Checkbox | undefined;
 
-    group = mount('ui:checkboxGroup', 'select-all-group', ({ props }) => {
+    group = mount('ui:checkboxGroup', 'select-all-group', CheckboxGroup, ({ props }) => {
         const instance = new CheckboxGroup({
             ...props,
             onValueChange: details => {
@@ -35,7 +35,7 @@ mountAll('ui:checkboxGroupExamples.selectAll', ({ props }) => {
         return instance;
     });
 
-    selectAllCheckbox = mount('ui:checkbox', 'select-all', ({ props }) => {
+    selectAllCheckbox = mount('ui:checkbox', 'select-all', Checkbox, ({ props }) => {
         const instance = new Checkbox({
             ...props,
             onCheckedChange: ({ checked }) => {

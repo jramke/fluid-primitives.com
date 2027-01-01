@@ -2,7 +2,7 @@ import { CalendarDate } from '@internationalized/date';
 import { mount } from 'fluid-primitives';
 import { DatePicker } from 'fluid-primitives/date-picker';
 
-mount('ui:datePicker', 'date-picker-month-year', ({ props }) => {
+mount('ui:datePicker', 'date-picker-month-year', DatePicker, ({ props }) => {
     const datePicker = new DatePicker({
         ...props,
         // The input shows `06/2025`, the hidden input still submits the first of the month (`2025-06-01`).

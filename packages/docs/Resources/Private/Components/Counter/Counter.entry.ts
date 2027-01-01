@@ -154,9 +154,5 @@ class Counter extends Component<Props, Api> {
 }
 
 (() => {
-    mountAll('ui:counter', ({ props }) => {
-        const counter = new Counter(props);
-        counter.init();
-        return counter;
-    });
+    mountAll('ui:counter', Counter);
 })();

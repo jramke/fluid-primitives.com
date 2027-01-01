@@ -1,10 +1,8 @@
 import { mountAll } from 'fluid-primitives';
 import { FieldArray, type FieldArrayAnnounceInfo } from 'fluid-primitives/field-array';
 
-mountAll('ui:fieldArray', ({ props, optionalPart }) => {
-    const serverTranslations = props.translations as
-        { rowAdded?: string; rowRemoved?: string } | undefined;
-    const maxItems = props.maxItems as number | undefined;
+mountAll('ui:fieldArray', FieldArray, ({ props, optionalPart }) => {
+    const { translations: serverTranslations, maxItems } = props;
 
     const fieldArray = new FieldArray({
         ...props,

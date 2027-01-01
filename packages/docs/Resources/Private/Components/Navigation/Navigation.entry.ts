@@ -3,13 +3,9 @@ import { Dialog } from 'fluid-primitives/dialog';
 import { ScrollArea } from 'fluid-primitives/scroll-area';
 
 mountAll('ui:navigation', ({ props, signal }) => {
-    const dialog = mount('primitives:dialog', 'nav-drawer-' + props.id, ({ props }) =>
-        new Dialog(props).init()
-    );
+    const dialog = mount('primitives:dialog', 'nav-drawer-' + props.id, Dialog);
 
-    const scrollArea = mount('ui:scrollArea', 'sidebar-' + props.id, ({ props }) =>
-        new ScrollArea(props).init()
-    );
+    const scrollArea = mount('ui:scrollArea', 'sidebar-' + props.id, ScrollArea);
 
     if (!dialog || !scrollArea) return;
 

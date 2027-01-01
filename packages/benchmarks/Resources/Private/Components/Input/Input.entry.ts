@@ -7,14 +7,6 @@ import { withTiming } from '../../Shared/benchTiming';
 // with no wrapper at all) - mounting both namespaces is harmless, since only whichever one a given
 // scenario page actually rendered ever has hydration data to find.
 withTiming('input', () => {
-    mountAll('bench:input', ({ props }) => {
-        const input = new Input(props);
-        input.init();
-        return input;
-    });
-    mountAll('primitives:input', ({ props }) => {
-        const input = new Input(props);
-        input.init();
-        return input;
-    });
+    mountAll('bench:input', Input);
+    mountAll('primitives:input', Input);
 });

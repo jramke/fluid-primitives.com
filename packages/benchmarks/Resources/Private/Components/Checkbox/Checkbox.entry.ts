@@ -7,14 +7,6 @@ import { withTiming } from '../../Shared/benchTiming';
 // rendered with no wrapper at all) - mounting both namespaces is harmless, since only whichever
 // one a given scenario page actually rendered ever has hydration data to find.
 withTiming('checkbox', () => {
-    mountAll('bench:checkbox', ({ props }) => {
-        const checkbox = new Checkbox(props);
-        checkbox.init();
-        return checkbox;
-    });
-    mountAll('primitives:checkbox', ({ props }) => {
-        const checkbox = new Checkbox(props);
-        checkbox.init();
-        return checkbox;
-    });
+    mountAll('bench:checkbox', Checkbox);
+    mountAll('primitives:checkbox', Checkbox);
 });

@@ -3,13 +3,9 @@ import { Fieldset } from 'fluid-primitives/fieldset';
 import { Switch } from 'fluid-primitives/switch';
 
 mountAll('ui:fieldsetExamples.toggleDisabled', () => {
-    const fieldset = mount('ui:fieldset', 'edit-fieldset', ({ props }) => {
-        const instance = new Fieldset(props);
-        instance.init();
-        return instance;
-    });
+    const fieldset = mount('ui:fieldset', 'edit-fieldset', Fieldset);
 
-    mount('ui:switch', 'edit-mode', ({ props }) => {
+    mount('ui:switch', 'edit-mode', Switch, ({ props }) => {
         const instance = new Switch({
             ...props,
             onCheckedChange: ({ checked }) => fieldset?.updateProps({ disabled: !checked }),

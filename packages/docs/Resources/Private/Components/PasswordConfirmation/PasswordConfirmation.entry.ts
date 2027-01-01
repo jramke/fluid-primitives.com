@@ -9,7 +9,7 @@ import { Form } from 'fluid-primitives/form';
 // own length requirement yet. listenTo on the passwordConfirm field (see the template) does all
 // the cross-field re-triggering here - this callback only needs to describe what "valid" means.
 mountAll('ui:passwordConfirmation', ({ props }) => {
-    mount('ui:form', props.id + '-form', ({ props }) =>
+    mount('ui:form', props.id + '-form', Form, ({ props }) =>
         new Form({
             ...props,
             validation: ({ values }) => {

@@ -6,7 +6,7 @@ interface ArchiveEvent {
     city: string;
 }
 
-mount('ui:pagination', 'event-archive', ({ props }) => {
+mount('ui:pagination', 'event-archive', Pagination, ({ props }) => {
     const pagination: Pagination = new Pagination({
         ...props,
         loadPage: async ({ page, fetchUrl, signal }) => {

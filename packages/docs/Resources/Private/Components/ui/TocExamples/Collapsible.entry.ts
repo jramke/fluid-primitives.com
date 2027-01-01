@@ -7,7 +7,7 @@ mountAll('ui:tocExamples.collapsible', ({ props, optionalPart }) => {
     const label = optionalPart('label');
     if (!ring || !number || !label) return;
 
-    mount('ui:toc', `${props.id}-toc`, ({ props }) => {
+    mount('ui:toc', `${props.id}-toc`, Toc, ({ props }) => {
         const toc = new Toc({
             ...props,
             onActiveChange: ({ activeIds }) => {

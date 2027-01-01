@@ -5,9 +5,7 @@ import { animate } from 'motion';
 type Status = 'idle' | 'loading' | 'success';
 
 mountAll('ui:animationExamples.loginLinkButton', ({ props, signal }) => {
-    const button = mount('ui:button', `${props.id}-button`, ({ props }) =>
-        new Button(props).init()
-    );
+    const button = mount('ui:button', `${props.id}-button`, Button);
     const root = button?.optionalPart('root');
     if (!button || !root) return;
 

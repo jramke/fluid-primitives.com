@@ -1,7 +1,7 @@
 import { mount } from 'fluid-primitives';
 import { Menu } from 'fluid-primitives/menu';
 
-mount('ui:menu', 'menu-multiple-triggers', ({ props }) => {
+mount('ui:menu', 'menu-multiple-triggers', Menu, ({ props }) => {
     let trigger: string | null = null;
 
     return new Menu({

@@ -2,7 +2,7 @@ import { extbase, mount } from 'fluid-primitives';
 import { Field } from 'fluid-primitives/field';
 
 // "Your initials would be": the server makes them, with the same function as for the user menu
-mount('ui:field', 'account-name', ({ props, optionalPart }) => {
+mount('ui:field', 'account-name', Field, ({ props, optionalPart }) => {
     const field = new Field(props).init();
     const initials = optionalPart('initials');
     let request: AbortController | undefined;

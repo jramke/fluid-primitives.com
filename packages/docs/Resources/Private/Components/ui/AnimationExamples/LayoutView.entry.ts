@@ -8,7 +8,7 @@ mountAll('ui:animationExamples.layoutView', ({ props, optionalPart }) => {
     const products = optionalPart('products');
     if (!products) return;
 
-    mount('ui:toggleGroup', `${props.id}-view`, ({ props }) =>
+    mount('ui:toggleGroup', `${props.id}-view`, ToggleGroup, ({ props }) =>
         new ToggleGroup({
             ...props,
             onValueChange: ({ value }) => {

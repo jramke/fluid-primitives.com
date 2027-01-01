@@ -42,8 +42,4 @@ class FileUploadWithCounter extends FileUpload {
     }
 }
 
-mount('ui:fileUpload', 'custom-layout', ({ props }) => {
-    const fileUpload = new FileUploadWithCounter(props);
-    fileUpload.init();
-    return fileUpload;
-});
+mount('ui:fileUpload', 'custom-layout', FileUploadWithCounter);

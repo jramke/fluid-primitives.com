@@ -14,12 +14,10 @@ mountAll('ui:componentExample', ({ props, optionalPart, parts }) => {
 
     // Short code renders without a collapsible
     const collapsible = optionalPart('collapsible')
-        ? mount('ui:collapsible', `${props.id}-collapsible`, ({ props }) =>
-              new Collapsible(props).init()
-          )
+        ? mount('ui:collapsible', `${props.id}-collapsible`, Collapsible)
         : undefined;
 
-    mount('ui:tabs', `${props.id}-tabs`, ({ props }) =>
+    mount('ui:tabs', `${props.id}-tabs`, Tabs, ({ props }) =>
         new Tabs({
             ...props,
             onValueChange: ({ value }) => {

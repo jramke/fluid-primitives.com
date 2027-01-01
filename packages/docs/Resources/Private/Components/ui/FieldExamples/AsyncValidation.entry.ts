@@ -4,7 +4,7 @@ import { Field } from 'fluid-primitives/field';
 const taken = ['admin', 'root', 'ada'];
 
 mountAll('ui:fieldExamples.asyncValidation', () => {
-    mount('ui:field', 'username-availability', ({ props }) => {
+    mount('ui:field', 'username-availability', Field, ({ props }) => {
         const field = new Field({
             ...props,
             validate: async ({ value, validity }) => {

@@ -5,7 +5,7 @@ import { Combobox } from 'fluid-primitives/combobox';
 
 const filter = createFilter({ sensitivity: 'base', locale: getGlobal('locale') });
 
-mount('ui:combobox', 'input-in-content', ({ props, optionalPart }) => {
+mount('ui:combobox', 'input-in-content', Combobox, ({ props, optionalPart }) => {
     const combobox = new Combobox({
         ...props,
         // The trigger shows the selection, so the input starts empty every time the popup opens.

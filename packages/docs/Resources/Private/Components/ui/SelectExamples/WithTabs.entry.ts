@@ -2,7 +2,7 @@ import { mount } from 'fluid-primitives';
 import { Select } from 'fluid-primitives/select';
 import { Tabs } from 'fluid-primitives/tabs';
 
-mount('ui:select', 'select-with-tabs', ({ props }) => {
+mount('ui:select', 'select-with-tabs', Select, ({ props }) => {
     let tabs: Tabs | undefined;
     const select = new Select({
         ...props,
@@ -37,7 +37,7 @@ mount('ui:select', 'select-with-tabs', ({ props }) => {
         });
     }
 
-    mount('ui:tabs', 'select-with-tabs-tabs', ({ props }) => {
+    mount('ui:tabs', 'select-with-tabs-tabs', Tabs, ({ props }) => {
         const instance = new Tabs({
             ...props,
             // `value` is null once a deselectable tab is deselected, these tabs are not

@@ -115,6 +115,7 @@ class CommandMenu {
         const combobox = mount(
             'ui:combobox',
             `combobox-${this.rootId}`,
+            Combobox,
             ({ props, optionalPart }) => {
                 this.statusEl = optionalPart('statusText');
                 const combobox = new Combobox({
@@ -148,7 +149,7 @@ class CommandMenu {
     }
 
     initDialog() {
-        const dialog = mount('primitives:dialog', `dialog-${this.rootId}`, ({ props }) => {
+        const dialog = mount('primitives:dialog', `dialog-${this.rootId}`, Dialog, ({ props }) => {
             const dialog = new Dialog({
                 ...props,
                 onOpenChange: details => {

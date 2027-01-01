@@ -45,7 +45,7 @@ function getSearchState(api: AsyncListApi<CityResult>): SearchState {
     return api.filter.trim() ? { status: 'empty' } : { status: 'idle' };
 }
 
-mount('ui:combobox', 'async-search', ({ props, optionalPart }) => {
+mount('ui:combobox', 'async-search', Combobox, ({ props, optionalPart }) => {
     const searchUrl = props.searchUrl as string;
     let insertedItems: HTMLElement[] = [];
     let combobox: Combobox;

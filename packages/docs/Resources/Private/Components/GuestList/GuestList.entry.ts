@@ -17,7 +17,7 @@ const guestListSchema = z.object({
 });
 
 mountAll('ui:guestList', ({ props }) => {
-    mount('ui:form', props.id + '-form', ({ props }) =>
+    mount('ui:form', props.id + '-form', Form, ({ props }) =>
         new Form({
             ...props,
             validation: guestListSchema,

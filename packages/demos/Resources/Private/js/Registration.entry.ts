@@ -1,7 +1,7 @@
 import { extbase, mount } from 'fluid-primitives';
 import { Form } from 'fluid-primitives/form';
 
-mount('ui:form', 'registration', ({ props }) =>
+mount('ui:form', 'registration', Form, ({ props }) =>
     new Form({
         ...props,
         // HTML has no constraint for a repeated password. The server checks it again, see RegistrationValidator.php

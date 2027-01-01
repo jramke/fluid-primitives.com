@@ -12,14 +12,14 @@ import { Slider } from 'fluid-primitives/slider';
         numberInput?.api.setValue(next);
     }
 
-    const slider = mount('ui:slider', 'synced-slider', ({ props }) =>
+    const slider = mount('ui:slider', 'synced-slider', Slider, ({ props }) =>
         new Slider({
             ...props,
             onValueChange: ({ value }) => setValue(value[0]),
         }).init()
     );
 
-    const numberInput = mount('ui:numberInput', 'synced-number-input', ({ props }) => {
+    const numberInput = mount('ui:numberInput', 'synced-number-input', NumberInput, ({ props }) => {
         // NumberInput's own defaultValue is the shared initial value - unlike Slider's own (always
         // normalized to a float[] client-side, one per thumb), it's a single value, the number this needs.
         currentValue = props.defaultValue;

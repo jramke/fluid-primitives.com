@@ -73,7 +73,7 @@ mountAll('ui:animationExamples.productCards', ({ props, optionalPart }) => {
         );
     };
 
-    mount('ui:dialog', `${props.id}-dialog`, ({ props }) =>
+    mount('ui:dialog', `${props.id}-dialog`, Dialog, ({ props }) =>
         new Dialog({
             ...props,
             // The dialog knows which of its triggers is active, so the card needs no click listener.

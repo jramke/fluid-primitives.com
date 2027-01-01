@@ -18,9 +18,7 @@ class CartToaster extends Toaster {
     }
 }
 
-const cartToast = mount('ui:toaster', 'cart-toaster', ({ props }) =>
-    new CartToaster(props).init()
-)!.store;
+const cartToast = mount('ui:toaster', 'cart-toaster', CartToaster)!.store;
 
 mountAll('ui:toastExamples.cart', ({ optionalPart, signal }) => {
     optionalPart('actions')?.addEventListener(

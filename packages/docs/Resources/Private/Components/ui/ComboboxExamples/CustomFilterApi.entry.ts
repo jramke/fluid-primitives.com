@@ -5,7 +5,7 @@ import { Combobox } from 'fluid-primitives/combobox';
 
 const filter = createFilter({ sensitivity: 'base' });
 
-mount('ui:combobox', 'custom-filter-api', ({ props }) => {
+mount('ui:combobox', 'custom-filter-api', Combobox, ({ props }) => {
     let combobox: Combobox;
 
     combobox = new Combobox({

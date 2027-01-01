@@ -4,11 +4,7 @@ import { Button } from 'fluid-primitives/button';
 mountAll('ui:buttonExamples.backupCard', ({ props, optionalPart, signal }) => {
     const statusEl = optionalPart('status');
 
-    const button = mount('ui:button', `${props.id}-action`, ({ props }) => {
-        const button = new Button(props);
-        button.init();
-        return button;
-    });
+    const button = mount('ui:button', `${props.id}-action`, Button);
 
     button?.api.addEventListener(
         'click',

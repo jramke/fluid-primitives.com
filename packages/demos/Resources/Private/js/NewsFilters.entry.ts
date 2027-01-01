@@ -5,7 +5,7 @@ import { Select } from 'fluid-primitives/select';
 
 // The search of EXT:news takes the start and the end of the period as two arguments. A single day is a period
 // that ends on the day it starts: pick it twice, or once and close the calendar.
-mount('ui:datePicker', 'news-date', ({ props }) => {
+mount('ui:datePicker', 'news-date', DatePicker, ({ props }) => {
     const datePicker: DatePicker = new DatePicker({
         ...props,
         onValueChange: ({ value }) => {
@@ -31,7 +31,7 @@ mount('ui:datePicker', 'news-date', ({ props }) => {
 });
 
 // The hidden select holds the value the form submits, it changes after the Select
-mount('ui:select', 'news-category', ({ props }) => {
+mount('ui:select', 'news-category', Select, ({ props }) => {
     const select = new Select(props).init();
     const hiddenSelect = select.optionalPart<HTMLSelectElement>('hiddenSelect');
     hiddenSelect?.addEventListener('change', () => hiddenSelect.form?.requestSubmit());
@@ -39,7 +39,7 @@ mount('ui:select', 'news-category', ({ props }) => {
 });
 
 // An input has no clear button of its own
-mount('ui:input', 'news-search', ({ props, optionalPart }) => {
+mount('ui:input', 'news-search', Input, ({ props, optionalPart }) => {
     const search = new Input(props).init();
     optionalPart('clear')?.addEventListener('click', () => {
         const input = search.optionalPart<HTMLInputElement>('input');

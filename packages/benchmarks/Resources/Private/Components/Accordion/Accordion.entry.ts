@@ -7,14 +7,6 @@ import { withTiming } from '../../Shared/benchTiming';
 // rendered with no wrapper at all) - mounting both namespaces is harmless, since only whichever
 // one a given scenario page actually rendered ever has hydration data to find.
 withTiming('accordion', () => {
-    mountAll('bench:accordion', ({ props }) => {
-        const accordion = new Accordion(props);
-        accordion.init();
-        return accordion;
-    });
-    mountAll('primitives:accordion', ({ props }) => {
-        const accordion = new Accordion(props);
-        accordion.init();
-        return accordion;
-    });
+    mountAll('bench:accordion', Accordion);
+    mountAll('primitives:accordion', Accordion);
 });

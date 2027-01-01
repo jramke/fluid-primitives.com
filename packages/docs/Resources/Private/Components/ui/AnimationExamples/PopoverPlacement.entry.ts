@@ -2,11 +2,9 @@ import { mount } from 'fluid-primitives';
 import { Popover } from 'fluid-primitives/popover';
 import { ToggleGroup } from 'fluid-primitives/toggle-group';
 
-const popover = mount('primitives:popover', 'placement-popover', ({ props }) =>
-    new Popover(props).init()
-);
+const popover = mount('primitives:popover', 'placement-popover', Popover);
 
-mount('ui:toggleGroup', 'placement-group', ({ props }) =>
+mount('ui:toggleGroup', 'placement-group', ToggleGroup, ({ props }) =>
     new ToggleGroup({
         ...props,
         onValueChange: ({ value }) =>

@@ -1,7 +1,7 @@
 import { mount } from 'fluid-primitives';
 import { Button } from 'fluid-primitives/button';
 
-mount('ui:button', 'loading-button', ({ props }) => {
+mount('ui:button', 'loading-button', Button, ({ props }) => {
     const button = new Button(props);
     button.init();
 

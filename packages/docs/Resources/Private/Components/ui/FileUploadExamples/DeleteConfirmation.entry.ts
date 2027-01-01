@@ -8,14 +8,14 @@ function findFileByValue(files: File[], value: string): File | undefined {
     return files.find(file => fileValue(file) === value);
 }
 
-mount('ui:fileUpload', 'delete-confirm', ({ props }) => {
+mount('ui:fileUpload', 'delete-confirm', FileUpload, ({ props }) => {
     const fileUpload = new FileUpload(props);
     fileUpload.init();
 
     let pending: PendingDeletion | null = null;
     let pendingFileNameEl: HTMLElement | null = null;
 
-    const dialog = mount('ui:dialog', props.id, ({ props, optionalPart, signal }) => {
+    const dialog = mount('ui:dialog', props.id, Dialog, ({ props, optionalPart, signal }) => {
         const instance = new Dialog(props).init();
         pendingFileNameEl = optionalPart('pendingFileName');
         optionalPart('confirmTrigger')?.addEventListener(

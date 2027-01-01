@@ -3,11 +3,9 @@ import { Button } from 'fluid-primitives/button';
 import { Form } from 'fluid-primitives/form';
 
 mountAll('ui:formExample', () => {
-    const submitButton = mount('ui:button', 'example-form-submit', ({ props }) =>
-        new Button(props).init()
-    );
+    const submitButton = mount('ui:button', 'example-form-submit', Button);
 
-    mount('ui:form', 'example-form', ({ props }) =>
+    mount('ui:form', 'example-form', Form, ({ props }) =>
         new Form({
             ...props,
             validation: ({ values }) => {
