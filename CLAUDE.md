@@ -380,6 +380,7 @@ namespace Jramke\FluidPrimitives\Service;
 - **`Registry/`** - process-lifetime singletons (`HydrationRegistry`, `PortalRegistry`) and their own collaborators.
 - **`Pagination/`** - TYPO3 pagination classes that users create in their controllers (`UrlAwarePaginator`, a `PaginatorInterface` decorator).
 - **`Traits/`** - behavior shared across multiple `Contexts/` classes; see Dependency Injection below for how they declare their host-class requirements.
+- **`Types/`** - everything `ui:types` needs to write the TypeScript types of the client props. Only the command itself is in `Command/`.
 
 ### Dependency Injection
 
