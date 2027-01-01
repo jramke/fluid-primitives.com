@@ -273,37 +273,41 @@
     "defineComponent": {
         "kind": "function",
         "name": "defineComponent",
-        "summary": "Turns a Zag package into a component class. The class spreads the props of every part of the api, and its `ssr()` writes the same attributes on the server.",
+        "summary": "Turns a Zag package, or a machine of your own, into a component class. The class spreads the props of every part of the api, and its `ssr()` writes the same attributes on the server.",
         "examples": [
             {
                 "language": "ts",
                 "code": "import * as tabs from '@zag-js/tabs';\n\nexport class Tabs extends defineComponent('tabs', tabs) {}"
+            },
+            {
+                "language": "ts",
+                "code": "export class Like extends defineComponent('like', {\n    machine: createMachine<LikeSchema>({ … }),\n    connect: ({ state, send }) => ({\n        getTriggerProps: () => ({\n            'aria-pressed': state.matches('liked'),\n            onClick: () => send({ type: 'TOGGLE' }),\n        }),\n    }),\n}) {}"
             }
         ],
         "signatures": [
             {
-                "signature": "defineComponent<Z extends ZagModule>(name: string, zag: Z, options?: DefineComponentOptions<ZagApi<Z>>): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>>",
+                "signature": "defineComponent<M extends MachineDefinition<any>, C extends (service: ServiceOf<M>, normalize: typeof normalizeProps) => any, Rest extends Omit<ZagModule, 'machine' | 'connect'>, Z extends ZagModule = { machine: M; connect: C } & Rest, Rules extends TranslationRules = {}>(name: string, zag: { machine: M; connect: C } & Rest, options?: DefineComponentOptions<ZagApi<Z>, Rules>): typeof ZagComponent<WithTexts<Partial<ZagProps<Z>>, Rules> & BaseProps, ZagApi<Z>, PartsOf<Z>>",
                 "params": [
                     {
                         "name": "name",
                         "type": "string",
-                        "description": "The name of the Zag anatomy in camelCase, e.g. `tabs` or `toggleGroup`."
+                        "description": "The name of the component in camelCase, e.g. `tabs` or `toggleGroup`. For a Zag package it is the name of its anatomy."
                     },
                     {
                         "name": "zag",
-                        "type": "Z",
-                        "description": "The Zag package."
+                        "type": "{ machine: M; connect: C } & Rest",
+                        "description": "The Zag package, or an object with a `machine` and a `connect()`, which gets its types from the machine."
                     },
                     {
                         "name": "options",
-                        "type": "DefineComponentOptions<ZagApi<Z>>",
+                        "type": "DefineComponentOptions<ZagApi<Z>, Rules>",
                         "optional": true,
                         "default": "{}",
                         "description": "The keys of parts told apart by more than `value` and `index`, and the texts of parts that show one."
                     }
                 ],
                 "returns": {
-                    "type": "typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>>"
+                    "type": "typeof ZagComponent<WithTexts<Partial<ZagProps<Z>>, Rules> & BaseProps, ZagApi<Z>, PartsOf<Z>>"
                 }
             }
         ]
@@ -1381,10 +1385,9 @@
                 "description": "The part a surrounding Field labels and describes, see `DefineComponentOptions.control`."
             },
             {
-                "name": "static propTypes",
-                "type": "Record<string, string>",
-                "optional": true,
-                "description": "The types of its props for the contract, see `DefineComponentOptions.propTypes`."
+                "name": "static translations",
+                "type": "TranslationRules",
+                "description": "The translations it takes as texts too, see `DefineComponentOptions.translations`."
             },
             {
                 "name": "static templates",
@@ -1400,6 +1403,25 @@
             }
         ],
         "methods": [
+            {
+                "name": "transformProps",
+                "summary": "Makes functions of the `translations` given as texts. Call it from an override of a component that has some.",
+                "signatures": [
+                    {
+                        "signature": "transformProps(props: Props): Props",
+                        "params": [
+                            {
+                                "name": "props",
+                                "type": "Props"
+                            }
+                        ],
+                        "returns": {
+                            "type": "Props"
+                        }
+                    }
+                ],
+                "title": "transformProps()"
+            },
             {
                 "name": "initMachine",
                 "summary": "Builds the machine of the Zag package, with the props of a Field around it as a source.",
