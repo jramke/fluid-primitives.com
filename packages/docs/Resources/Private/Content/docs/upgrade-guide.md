@@ -151,7 +151,7 @@ See [Parts](/docs/client-utilities/parts).
 
 ### Pass the texts of a state as one entry
 
-A label that depends on a state is one entry of `translations` with a text per state. The ids of the language file stay the same.
+A label that depends on a state is one entry of `translations` with a text per state. The ids of the language file stay the same. A single text covers every state, so a Select with only an `itemAnnouncement` text needs a `selected` one too.
 
 | Before                                                                        | After                                                |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------- |

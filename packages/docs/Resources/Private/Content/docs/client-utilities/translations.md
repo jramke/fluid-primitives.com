@@ -33,7 +33,7 @@ mountAll('primitives:pagination', ({ props }) =>
 
 ## Give each state its own text
 
-A text that depends on a state can be one text per case. Cases you leave out keep the text of the language file:
+A text that depends on a state can be one text per case. Cases you leave out keep the text of the language file, unless you write `other`, which covers them all:
 
 ```html
 <ui:clipboard.root
@@ -52,7 +52,7 @@ A text that depends on a state can be one text per case. Cases you leave out kee
 | Combobox      | `resultsCount`      | plural forms        | `%count%`                |
 | FileUpload    | `filesAdded`        | plural forms        | `%fileNames%`, `%count%` |
 
-The plural forms are those of the `lang` of your `<html>`: `one` and `other` in English and German, also `few` and `many` in Polish. A form without a text takes `other`, so always write that one. Write the number as `%count%` in every form, `one` covers 21 and 31 too in some languages.
+The plural forms are those of the `lang` of your `<html>`: `one` and `other` in English and German, also `few` and `many` in Polish. A form without a text takes `other`, so write that one too. Write the number as `%count%` in every form, `one` covers 21 and 31 too in some languages.
 
 A single text, `triggerLabel: 'Copy the code'`, covers every case.
 
