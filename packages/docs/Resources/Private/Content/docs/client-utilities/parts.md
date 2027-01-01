@@ -32,7 +32,7 @@ mountAll('ui:productGallery', ({ part, parts, signal }) => {
 Every `Component` instance has the same methods, for example `combobox.part('list')`. On a primitive, TypeScript only accepts the parts of that primitive. Find a part you added to one with the `part` of the callback, which takes any name:
 
 ```typescript
-mountAll('ui:combobox', ({ props, part }) => {
+mountAll('ui:combobox', Combobox, ({ props, part }) => {
     const combobox = new Combobox(props).init();
     const status = part('statusText');
     // ...
@@ -65,7 +65,7 @@ Pass `parts` to a primitive with one function per part. It runs on every render,
 import { mountAll } from 'fluid-primitives';
 import { Tabs } from 'fluid-primitives/tabs';
 
-mountAll('ui:tabs', ({ props }) =>
+mountAll('ui:tabs', Tabs, ({ props }) =>
     new Tabs({
         ...props,
         parts: {

@@ -337,18 +337,18 @@ initializers.
 
 ### Entry File Pattern
 
-Each component has an auto-mount entry file (`*.entry.ts`):
+Each styled component (the registry of the library, `packages/docs/Resources/Private/Components/ui`) has an
+auto-mount entry file (`*.entry.ts`). Pass the class, and a callback after it only for what the server cannot send:
 
 ```typescript
-import { mountAll } from '../../Client';
-import { Accordion } from './Accordion';
+import { mountAll } from 'fluid-primitives';
+import { Accordion } from 'fluid-primitives/accordion';
 
-mountAll('accordion', ({ props }) => {
-    const accordion = new Accordion(props);
-    accordion.init();
-    return accordion;
-});
+mountAll('ui:accordion', Accordion);
 ```
+
+Run `ddev typo3 ui:types` after you change a client prop of a component in the docs, demos or benchmarks. It
+writes `types.generated/fluid-primitives.d.ts`, which types the `props` of the callbacks.
 
 ### Naming Conventions (TypeScript)
 

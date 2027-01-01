@@ -174,17 +174,47 @@
             }
         ]
     },
-    "ClientPropConverter": {
-        "kind": "type",
-        "name": "ClientPropConverter",
-        "summary": "Converts a prop from the shape it has on the wire (JSON) to the one the component needs. It gets the wire value and all props of the component.",
-        "declaration": "type ClientPropConverter<TWire = unknown, TMachine = unknown> = (wireValue: TWire, props: Record<string, unknown>) => TMachine"
-    },
-    "ClientPropConverterMap": {
-        "kind": "type",
-        "name": "ClientPropConverterMap",
-        "summary": "The converters of one component, by prop name.",
-        "declaration": "type ClientPropConverterMap = Record<string, ClientPropConverter<any, any>>"
+    "CollectionWire": {
+        "kind": "interface",
+        "name": "CollectionWire",
+        "summary": "A collection as it travels in the hydration data: its items and the names of the properties to read, where a `ListCollection` has functions. A name can be a path of properties joined by dots (`meta.id`). The same shape the PHP `ListCollection` of fluid-primitives renders.",
+        "members": [
+            {
+                "name": "items",
+                "type": "T[]",
+                "description": "The items."
+            },
+            {
+                "name": "itemToValueKey",
+                "type": "string | null",
+                "optional": true,
+                "description": "The property that holds the value of an item. `value` by default."
+            },
+            {
+                "name": "itemToStringKey",
+                "type": "string | null",
+                "optional": true,
+                "description": "The property that holds the label of an item. `label` by default, then the value."
+            },
+            {
+                "name": "isItemDisabledKey",
+                "type": "string | null",
+                "optional": true,
+                "description": "The property that says whether an item is disabled. `disabled` by default."
+            },
+            {
+                "name": "groupByKey",
+                "type": "string | null",
+                "optional": true,
+                "description": "The property to group the items by. Not grouped by default."
+            },
+            {
+                "name": "groupSort",
+                "type": "'asc' | 'desc' | string[] | null",
+                "optional": true,
+                "description": "The order of the groups: `asc`, `desc` or the group keys in their order."
+            }
+        ]
     },
     "Component": {
         "kind": "class",
@@ -203,10 +233,10 @@
                 "type": "Props"
             },
             {
-                "name": "userDocument",
-                "type": "Document",
+                "name": "options",
+                "type": "ComponentOptions",
                 "optional": true,
-                "default": "document"
+                "default": "{}"
             }
         ],
         "properties": [
@@ -258,17 +288,35 @@
             }
         ]
     },
+    "ComponentClass": {
+        "kind": "interface",
+        "name": "ComponentClass",
+        "summary": "A component class: what `mountAll()`, `ssr()` and `defineComponent()` work with.",
+        "members": [
+            {
+                "name": "componentName",
+                "type": "string"
+            }
+        ]
+    },
     "ComponentHydrationData": {
         "kind": "type",
         "name": "ComponentHydrationData",
         "summary": "The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`: The entry of html-primitives with the props Fluid writes.",
         "declaration": "type ComponentHydrationData = HydrationEntry & { props: { id: string; ids: { [key: string]: string }; [key: string]: unknown; }; }"
     },
-    "ConverterMachineProps": {
-        "kind": "type",
-        "name": "ConverterMachineProps",
-        "summary": "The shape each prop of a converters object has after conversion. Use it for the `HydrationPropsOverrides` of a component, derived from the converters with `typeof` instead of typed a second time.",
-        "declaration": "type ConverterMachineProps<T extends ClientPropConverterMap> = { [K in keyof T]: T[K] extends ClientPropConverter<any, infer TMachine> ? TMachine : never; }"
+    "ComponentOptions": {
+        "kind": "interface",
+        "name": "ComponentOptions",
+        "summary": "What a component gets besides its props.",
+        "members": [
+            {
+                "name": "document",
+                "type": "Document",
+                "optional": true,
+                "description": "The document the component renders into. The global `document` by default."
+            }
+        ]
     },
     "defineComponent": {
         "kind": "function",
@@ -704,6 +752,37 @@
         "summary": "The hydration data of a component, by root id, or of one instance. The record is the live one of html-primitives: an entry added to it mounts like one from the server.",
         "signatures": [
             {
+                "signature": "getHydrationData<K extends keyof HydrationProps>(component: K): Record<string, HydrationEntry<HydrationPropsOf<K>>>",
+                "params": [
+                    {
+                        "name": "component",
+                        "type": "K",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    }
+                ],
+                "returns": {
+                    "type": "Record<string, HydrationEntry<HydrationPropsOf<K>>>"
+                }
+            },
+            {
+                "signature": "getHydrationData<K extends keyof HydrationProps>(component: K, id: string): HydrationEntry<HydrationPropsOf<K>> | null",
+                "params": [
+                    {
+                        "name": "component",
+                        "type": "K",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    },
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "description": "The root id of one instance."
+                    }
+                ],
+                "returns": {
+                    "type": "HydrationEntry<HydrationPropsOf<K>> | null"
+                }
+            },
+            {
                 "signature": "getHydrationData(component: string): Record<string, HydrationEntry>",
                 "params": [
                     {
@@ -736,27 +815,22 @@
             }
         ]
     },
-    "HydrationPropsFor": {
-        "kind": "type",
-        "name": "HydrationPropsFor",
-        "summary": "The `props` type of the callback of `mountAll()` and `mount()` for the component name `K`: its entry in `HydrationPropsRegistry`, with the props that have a converter replaced by their `HydrationPropsOverrides`. A name that is not in the registry gets the untyped props.",
-        "declaration": "type HydrationPropsFor<K extends string> = K extends keyof HydrationPropsRegistry ? Omit<HydrationPropsRegistry[K], keyof PickOverride<K>> & PickOverride<K> : ComponentHydrationData['props']"
-    },
-    "HydrationPropsOverrides": {
+    "HydrationProps": {
         "kind": "interface",
-        "name": "HydrationPropsOverrides",
-        "summary": "Overrides the type of the props whose shape changes through a registered client prop converter, for example the `collection` of a Select: JSON on the wire, a `ListCollection` once converted. It is keyed by the bare component name. Derive each entry from the converters with `ConverterMachineProps` instead of typing it by hand."
-    },
-    "HydrationPropsRegistry": {
-        "kind": "interface",
-        "name": "HydrationPropsRegistry",
-        "summary": "Types the `props` of `mountAll()` and `mount()` per component. It is empty on purpose: a project fills it with its own generated types, keyed by the namespaced name used at the call site. A component that is not in it gets the untyped `props` of `ComponentHydrationData`.",
+        "name": "HydrationProps",
+        "summary": "The props of your own components, by the name you mount, such as `ui:storeMap`. It is empty: `vendor/bin/typo3 ui:types` fills it from the `ui:prop client=\"{true}\"` of your templates and the `#[ExposeToClient]` getters of your contexts. A name that is not in it has untyped props.",
         "examples": [
             {
                 "language": "typescript",
-                "code": "declare module 'fluid-primitives' {\n    interface HydrationPropsRegistry {\n        'ui:select': SelectHydrationProps;\n    }\n}"
+                "code": "declare module 'fluid-primitives' {\n    interface HydrationProps {\n        'ui:storeMap': { zoom?: number };\n    }\n}"
             }
         ]
+    },
+    "HydrationPropsOf": {
+        "kind": "type",
+        "name": "HydrationPropsOf",
+        "summary": "The props the page has for a component: for a class such as `typeof Select` the ones its constructor takes, without the functions, and for a name the ones in `HydrationProps`.",
+        "declaration": "type HydrationPropsOf<T extends ComponentClass | string> = T extends keyof HydrationProps ? { id: string; ids: Record<string, string> } & HydrationProps[T] : BaseHydrationPropsOf<T>"
     },
     "inject": {
         "kind": "function",
@@ -839,12 +913,42 @@
         "examples": [
             {
                 "language": "typescript",
-                "code": "const dialog = mount('ui:dialog', 'my-dialog', ({ props }) => new Dialog(props).init());"
+                "code": "const dialog = mount('ui:dialog', 'my-dialog', Dialog);"
             }
         ],
         "signatures": [
             {
-                "signature": "mount<K extends KnownComponentName | (string & {}), T extends Component<any, any>>(componentName: K, rootId: string, callback: (data: MountData<Extract<K, string>>) => T | void): T | undefined",
+                "signature": "mount<K extends ComponentName, T extends ComponentClass>(componentName: K, rootId: string, component: T, callback?: ClassCallback<K, T>): InstanceType<T> | undefined",
+                "params": [
+                    {
+                        "name": "componentName",
+                        "type": "K",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    },
+                    {
+                        "name": "rootId",
+                        "type": "string",
+                        "description": "The `rootId` the instance was rendered with."
+                    },
+                    {
+                        "name": "component",
+                        "type": "T",
+                        "description": "The class, as for `mountAll()`."
+                    },
+                    {
+                        "name": "callback",
+                        "type": "ClassCallback<K, T>",
+                        "optional": true,
+                        "description": "As for `mountAll()`."
+                    }
+                ],
+                "returns": {
+                    "type": "InstanceType<T> | undefined",
+                    "description": "The instance, or `undefined` if the callback returned none or there is no hydration data for it."
+                }
+            },
+            {
+                "signature": "mount<K extends ComponentName, C extends Component<any, any>>(componentName: K, rootId: string, callback: (data: MountData<HydrationPropsOf<K>>) => C | void): C | undefined",
                 "params": [
                     {
                         "name": "componentName",
@@ -858,12 +962,12 @@
                     },
                     {
                         "name": "callback",
-                        "type": "(data: MountData<Extract<K, string>>) => T | void",
-                        "description": "Creates the instance and returns it."
+                        "type": "(data: MountData<HydrationPropsOf<K>>) => C | void",
+                        "description": "As for `mountAll()`."
                     }
                 ],
                 "returns": {
-                    "type": "T | undefined",
+                    "type": "C | undefined",
                     "description": "The instance, or `undefined` if the callback returned none or there is no hydration data for it."
                 }
             }
@@ -872,16 +976,40 @@
     "mountAll": {
         "kind": "function",
         "name": "mountAll",
-        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. The same goes for a callback that returns no instance: its `signal` aborts, and it runs again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()` again replaces the callback and skips what is mounted.\n\nThe `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component without generated types gets an untyped bag.",
+        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. The same goes for a callback that returns no instance: its `signal` aborts, and it runs again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()` again replaces the callback and skips what is mounted.",
         "examples": [
             {
                 "language": "typescript",
-                "code": "mountAll('ui:accordion', ({ props }) => new Accordion(props).init());"
+                "code": "mountAll('ui:tabs', Tabs);\nmountAll('ui:accordion', Accordion, ({ props }) =>\n    new Accordion({ ...props, onValueChange: ({ value }) => console.log(value) }).init()\n);\nmountAll('ui:storeMap', ({ props, part }) => drawMap(part('canvas'), props.zoom));"
             }
         ],
         "signatures": [
             {
-                "signature": "mountAll<K extends KnownComponentName | (string & {})>(componentName: K, callback: (data: MountData<Extract<K, string>>) => Component<any, any> | void): void",
+                "signature": "mountAll<K extends ComponentName, T extends ComponentClass>(componentName: K, component: T, callback?: ClassCallback<K, T>): void",
+                "params": [
+                    {
+                        "name": "componentName",
+                        "type": "K",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    },
+                    {
+                        "name": "component",
+                        "type": "T",
+                        "description": "The class. Without a callback each instance starts with the props of the server."
+                    },
+                    {
+                        "name": "callback",
+                        "type": "ClassCallback<K, T>",
+                        "optional": true,
+                        "description": "Creates the instance of one hydration entry and returns it. A class needs it only for what the server cannot pass, such as a function. Its `props` are typed by the class, and without a class by `HydrationProps`."
+                    }
+                ],
+                "returns": {
+                    "type": "void"
+                }
+            },
+            {
+                "signature": "mountAll<K extends ComponentName>(componentName: K, callback: (data: MountData<HydrationPropsOf<K>>) => Component<any, any> | void): void",
                 "params": [
                     {
                         "name": "componentName",
@@ -890,13 +1018,66 @@
                     },
                     {
                         "name": "callback",
-                        "type": "(data: MountData<Extract<K, string>>) => Component<any, any> | void",
-                        "description": "Creates the instance of one hydration entry and returns it."
+                        "type": "(data: MountData<HydrationPropsOf<K>>) => Component<any, any> | void",
+                        "description": "Creates the instance of one hydration entry and returns it. A class needs it only for what the server cannot pass, such as a function. Its `props` are typed by the class, and without a class by `HydrationProps`."
                     }
                 ],
                 "returns": {
                     "type": "void"
                 }
+            }
+        ]
+    },
+    "MountData": {
+        "kind": "interface",
+        "name": "MountData",
+        "summary": "What a `mountAll()` or `mount()` callback gets.",
+        "members": [
+            {
+                "name": "autoMount",
+                "type": "boolean",
+                "description": "`false` for a root rendered with `autoMount=\"{false}\"`, which only `mount()` starts."
+            },
+            {
+                "name": "props",
+                "type": "Props",
+                "description": "The client props as the server sent them, plain JSON, with the `id` and the `ids` of the root."
+            },
+            {
+                "name": "signal",
+                "type": "AbortSignal",
+                "description": "Aborts when the instance is destroyed, or for a callback that returns none, once all its parts have left the page. A callback that returns none passes it to every listener it adds, or an element that comes back has it twice. Pass it to what outlives the markup too, such as a listener on `window`."
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "readonly": true,
+                "description": "The `id` of the instance."
+            },
+            {
+                "name": "getName",
+                "type": "() => string",
+                "description": "The camelCase name of the component, without a namespace."
+            },
+            {
+                "name": "part",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T",
+                "description": "The first element of a part of the instance. Throws when there is none: `optionalPart()` is for a part that can be missing."
+            },
+            {
+                "name": "optionalPart",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T | null",
+                "description": "The first element of a part of the instance, or `null` when there is none, see `part()`."
+            },
+            {
+                "name": "parts",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T[]",
+                "description": "Every element of a part of the instance, see `part()`."
+            },
+            {
+                "name": "selector",
+                "type": "(name: string) => string",
+                "description": "The CSS selector of a part of the instance, for `closest()` and `matches()`."
             }
         ]
     },
@@ -1048,31 +1229,6 @@
                 "name": "remove",
                 "type": "() => void",
                 "description": "Takes the value back: the components inside get the next provider around them, or none."
-            }
-        ]
-    },
-    "registerClientPropConverters": {
-        "kind": "function",
-        "name": "registerClientPropConverters",
-        "summary": "Registers which props of a component need converting before a `mountAll()` or `mount()` callback receives them, e.g. the `collection` of a Select: JSON on the wire, a `ListCollection` once converted.",
-        "signatures": [
-            {
-                "signature": "registerClientPropConverters<T extends ClientPropConverterMap>(componentName: string, propConverters: T): void",
-                "params": [
-                    {
-                        "name": "componentName",
-                        "type": "string",
-                        "description": "The component, e.g. `select`."
-                    },
-                    {
-                        "name": "propConverters",
-                        "type": "T",
-                        "description": "The converters, by prop name."
-                    }
-                ],
-                "returns": {
-                    "type": "void"
-                }
             }
         ]
     },
@@ -1275,6 +1431,26 @@
                 "type": "Record<string, boolean | string>",
                 "optional": true,
                 "description": "Data attributes to set next to `value`, on the same elements. A boolean toggles a bare `data-x` attribute, `{ disabled: true }` sets `data-disabled` and `false` removes it. A string sets `data-x=\"value\"`. Only has an effect together with `value`. They are for your CSS: what a primitive passes to Zag for an item, such as `disabled`, is in its hydration data."
+            }
+        ]
+    },
+    "toListCollection": {
+        "kind": "function",
+        "name": "toListCollection",
+        "summary": "Turns the wire shape of a collection into Zag's `ListCollection`. A `ListCollection` is returned as it is, so a client that builds one itself, with functions, can pass it instead.",
+        "signatures": [
+            {
+                "signature": "toListCollection<T extends CollectionItem>(collection: CollectionWire<T> | ListCollection<T>): ListCollection<T>",
+                "params": [
+                    {
+                        "name": "collection",
+                        "type": "CollectionWire<T> | ListCollection<T>",
+                        "description": "The wire shape, or a `ListCollection`."
+                    }
+                ],
+                "returns": {
+                    "type": "ListCollection<T>"
+                }
             }
         ]
     },

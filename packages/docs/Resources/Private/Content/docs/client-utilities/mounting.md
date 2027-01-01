@@ -12,12 +12,41 @@ Call `mountAll` in your entry file. Its first argument is `namespace:name`: the 
 import { mountAll } from 'fluid-primitives';
 import { Accordion } from 'fluid-primitives/accordion';
 
-mountAll('primitives:accordion', ({ props }) => new Accordion(props).init());
+mountAll('primitives:accordion', Accordion);
 ```
 
-`mountAll` calls your callback once per accordion on the page. `new Accordion(props)` stores the props. `init()` builds the state machine, renders and starts it, and returns the instance, so the callback can return it directly. Read `instance.machine` and `instance.api` after `init()`, an earlier read throws.
+`mountAll` creates and starts an `Accordion` for every accordion on the page, with the props of the server.
 
 The namespace is required because two component collections can register a component with the same name, and `mountAll` and `mount` throw without it.
+
+### Pass what the server cannot
+
+The server sends JSON, so a function has to come from your script. Add a callback after the class. It runs once per instance, creates the component and returns it:
+
+```typescript
+mountAll('ui:accordion', Accordion, ({ props }) =>
+    new Accordion({
+        ...props,
+        onValueChange: ({ value }) => {
+            sessionStorage.setItem('open-questions', value.join());
+        },
+    }).init()
+);
+```
+
+`new Accordion(...)` stores the props. `init()` builds the state machine, renders and starts it, and returns the instance, so the callback can return it directly. Read `instance.machine` and `instance.api` after `init()`, an earlier read throws.
+
+The class also gives `props` their types, see [TypeScript](/docs/core-concepts/typescript).
+
+### Mount a component without a class
+
+A component that needs a few lines of script and no state machine has no class. Pass only the callback:
+
+```typescript
+mountAll('ui:storeMap', ({ props, part }) => drawMap(part('canvas'), props.zoom));
+```
+
+`props` are what the server sent, as plain JSON. See [Convert a prop on the client](/docs/core-concepts/arguments#content-convert-a-prop-on-the-client) when you need another shape.
 
 ### Markup that arrives later
 
@@ -70,7 +99,7 @@ Then call `mount` with the `rootId`. It mounts that instance whatever its `autoM
 import { mount } from 'fluid-primitives';
 import { Collapsible } from 'fluid-primitives/collapsible';
 
-const collapsible = mount('ui:collapsible', 'shipping-details', ({ props }) =>
+const collapsible = mount('ui:collapsible', 'shipping-details', Collapsible, ({ props }) =>
     new Collapsible({
         ...props,
         onOpenChange: ({ open }) => {
@@ -79,6 +108,8 @@ const collapsible = mount('ui:collapsible', 'shipping-details', ({ props }) =>
     }).init()
 );
 ```
+
+Without a callback, `mount('ui:collapsible', 'shipping-details', Collapsible)` starts it with the props of the server.
 
 When the `rootId` is mounted already, `mount` returns that instance and does not call your callback. So you can export the instance from a module, and a second run of that module still gets the one instance. An instance from `mount` is destroyed when its markup leaves the page, too. Call `mount` again when the markup comes back. To mount the `rootId` again, for example with other props, call `destroy()` on the instance first. `getComponentInstance` and `destroyComponentsWithin` find an instance from `mount` like one from `mountAll`.
 

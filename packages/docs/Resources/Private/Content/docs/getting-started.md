@@ -24,11 +24,7 @@ Your sitepackage should require `jramke/fluid-primitives` in its own `composer.j
 
 ### TypeScript
 
-Using TypeScript? Add the optional [jramke/fluid-types](https://packagist.org/packages/jramke/fluid-types) package to generate typed client props for `mountAll`/`mount`. Read more on the [TypeScript](/docs/core-concepts/typescript) page.
-
-```bash
-composer require --dev jramke/fluid-types
-```
+The types are part of the npm package. Once you send props of your own to the client, `vendor/bin/typo3 ui:types` writes the types for them, see [TypeScript](/docs/core-concepts/typescript).
 
 ## Setup
 
@@ -170,7 +166,7 @@ The entry file hydrates every tooltip on the page in the browser:
 import { mountAll } from 'fluid-primitives';
 import { Tooltip } from 'fluid-primitives/tooltip';
 
-mountAll('ui:tooltip', ({ props }) => new Tooltip(props).init());
+mountAll('ui:tooltip', Tooltip);
 ```
 
 [Hydration](/docs/core-concepts/hydration) covers the client-side setup in full, [Styling](/docs/core-concepts/styling) the data attributes you can target.

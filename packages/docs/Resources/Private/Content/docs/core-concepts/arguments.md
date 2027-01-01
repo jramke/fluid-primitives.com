@@ -74,42 +74,57 @@ Mark a prop of a root component with `client="{true}"` to send it to the client:
 <ui:prop name="defaultOpen" type="boolean" optional="{true}" client="{true}" />
 ```
 
-The value is serialized into the hydration data and arrives as `props` in `mountAll`, see [Hydration](/docs/core-concepts/hydration). The optional [TypeScript package](/docs/core-concepts/typescript) types these `props` per component.
+The value is serialized into the hydration data and arrives as `props` in `mountAll`, see [Hydration](/docs/core-concepts/hydration). `typo3 ui:types` writes their types, see [TypeScript](/docs/core-concepts/typescript).
 
 An object is sent as JSON. A class that implements `JsonSerializable` sends what `jsonSerialize()` returns, any other class all of its public properties, so keep secrets out of the public properties of an object you pass to a client prop.
 
 ### Convert a prop on the client
 
-Register a converter when the client works with a prop in another shape than its JSON. A delivery date picker gets its earliest date as a string and needs a `Date`:
+The client gets a prop as plain JSON. When your script needs another shape, convert it in the callback. A delivery date arrives as a string and becomes a `Date`:
 
 ```typescript
-import {
-    mountAll,
-    registerClientPropConverters,
-    type ClientPropConverterMap,
-} from 'fluid-primitives';
+import { mountAll } from 'fluid-primitives';
 
-const deliveryDatePropConverters = {
-    earliest: (earliest: string | undefined) =>
-        earliest === undefined ? undefined : new Date(earliest),
-} satisfies ClientPropConverterMap;
-
-registerClientPropConverters('deliveryDate', deliveryDatePropConverters);
-
-mountAll('ui:deliveryDate', ({ props }) => {
-    // props.earliest is a Date, or undefined when the server sent none
+mountAll('ui:deliveryDate', ({ props, part }) => {
+    const earliest = props.earliest ? new Date(props.earliest) : new Date();
+    part('hint').textContent = `Earliest delivery: ${earliest.toLocaleDateString()}`;
 });
 ```
 
-`mountAll` and `mount` run the converters before the callback.
+The primitives convert their own props: `new Select(props)` makes a `ListCollection` of the `collection`, and `new DatePicker(props)` makes date objects of the dates. So pass `props` on as they are. To work with a collection before that, call `toListCollection()` yourself:
 
-- Register the converters before `mountAll` or `mount` runs for the component, at the top level of the module that mounts it. A component that mounts first gets the JSON value.
-- A converter must handle `undefined`, because it runs for every instance, also when the server sent no value.
-- The converters are keyed by the bare component name, `deliveryDate`, so they apply to the component in every namespace. Keep that name apart from the library's, see [Converters are shared by component name](#content-converters-are-shared-by-component-name).
+```typescript
+import { mountAll, toListCollection } from 'fluid-primitives';
+import { Select } from 'fluid-primitives/select';
 
-To type the converted props, see [Type a converted prop](/docs/core-concepts/typescript#content-type-a-converted-prop).
+mountAll('ui:select', Select, ({ props }) => {
+    const countries = toListCollection(props.collection);
+    console.log(`${countries.size} countries`);
 
-{% component: "ui:apiReference", arguments: { "symbol": "registerClientPropConverters" } %}
+    return new Select(props).init();
+});
+```
+
+In a class of your own, override `transformProps()`. It runs for the props of the constructor and for those of `updateProps()`. When you extend a primitive, start from what `super.transformProps()` returns:
+
+```typescript
+import { Slider } from 'fluid-primitives/slider';
+
+type SliderProps = ConstructorParameters<typeof Slider>[0];
+
+class PriceSlider extends Slider {
+    transformProps(props: SliderProps) {
+        return {
+            ...super.transformProps(props),
+            getAriaValueText: ({ value }: { value: number }) => `${value} euros`,
+        };
+    }
+}
+```
+
+#### `toListCollection`
+
+{% component: "ui:apiReference", arguments: { "symbol": "toListCollection" } %}
 
 ## Inheriting props
 
@@ -136,9 +151,3 @@ Build a wrapper around a primitive with `ui:useProps`. It imports the prop defin
 ```
 
 Add `as` whenever the wrapper renders the referenced component, it tells Fluid Primitives that the wrapper delegates. Without `as` the prop definitions are imported and nothing is forwarded, which suits a wrapper that reuses another component's props for its own markup.
-
-## Known limitations
-
-### Converters are shared by component name
-
-The library registers the converters of its components under their bare names, because it cannot know the namespace you mount them under. A component of your own with the same name gets them too: a `booking:datePicker` built on another date library receives `min` as a parsed date object once `fluid-primitives/date-picker` is imported, and converters of your own under that name replace the library's. Give your component a name no library component uses, such as `bookingDatePicker`.

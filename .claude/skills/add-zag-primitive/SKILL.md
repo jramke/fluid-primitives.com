@@ -185,7 +185,7 @@ folder exactly:
   all (see `Dialog/Header.fluid.html`/`Footer.fluid.html`). Apply Tailwind styling here (not in the
   headless primitive), driven by the `data-state`/`data-disabled`/etc. attributes from
   `data-attr.json` (e.g. `data-[state=open]:...`) and any CSS vars from `css-vars.json`.
-- `<Component>.entry.ts`: `mountAll('<component>', ({ props }) => { const x = new <Component>(props); x.init(); return x; })`,
+- `<Component>.entry.ts`: `mountAll('ui:<component>', <Component>)`,
   importing `<Component>` from `fluid-primitives/<component>`.
 - `Examples/<Case>.fluid.html` for each notable variant (simple usage, plus one per interesting
   prop combination - disabled, controlled, etc.), and `Examples/All.fluid.html` with an

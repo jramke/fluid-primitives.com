@@ -97,7 +97,7 @@ Write your own entry file for `validation`, `render` or a different `onSubmit`. 
 import { extbase, mount } from 'fluid-primitives';
 import { Form } from 'fluid-primitives/form';
 
-mount('ui:form', 'registration-form', ({ props }) =>
+mount('ui:form', 'registration-form', Form, ({ props }) =>
     new Form({
         ...props,
         onSubmit: async ({ api, values }) => {
@@ -188,7 +188,9 @@ const validation = z.object({
     privacy: z.literal('1', 'Please accept the privacy policy'),
 });
 
-mount('ui:form', 'registration-form', ({ props }) => new Form({ ...props, validation }).init());
+mount('ui:form', 'registration-form', Form, ({ props }) =>
+    new Form({ ...props, validation }).init()
+);
 ```
 
 The keys match the `name` of the fields, `person.name` for a nested one. Values arrive as strings or `File`s, so `ticketCount` reads as `'2'` until `z.coerce.number()` converts it. `onSubmit` runs once every field is valid, until then the focus moves to the first invalid field. Any validator that implements the Standard Schema interface works the same way.
@@ -198,7 +200,7 @@ The keys match the `name` of the fields, `person.name` for a nested one. Values 
 Without a schema library, pass a callback. It receives `values` and returns errors keyed by field name, the shape of a `422` response. A callback also suits rules across fields, like a password confirmation.
 
 ```typescript
-mount('ui:form', 'registration-form', ({ props }) =>
+mount('ui:form', 'registration-form', Form, ({ props }) =>
     new Form({
         ...props,
         validation: ({ values }) => {
@@ -302,9 +304,9 @@ Mount the button with its `rootId` and pass the submitting state on from the `re
 ```typescript
 import { Button } from 'fluid-primitives/button';
 
-const submitButton = mount('ui:button', 'submit-button', ({ props }) => new Button(props).init());
+const submitButton = mount('ui:button', 'submit-button', Button);
 
-mount('ui:form', 'registration-form', ({ props }) =>
+mount('ui:form', 'registration-form', Form, ({ props }) =>
     new Form({
         ...props,
         render: form => submitButton?.api.setLoading(form.api.isSubmitting),

@@ -20,7 +20,7 @@ In a client script, pass the function itself:
 import { mountAll } from 'fluid-primitives';
 import { Pagination } from 'fluid-primitives/pagination';
 
-mountAll('primitives:pagination', ({ props }) =>
+mountAll('primitives:pagination', Pagination, ({ props }) =>
     new Pagination({
         ...props,
         translations: {

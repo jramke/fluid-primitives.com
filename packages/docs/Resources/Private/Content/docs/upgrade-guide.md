@@ -122,8 +122,8 @@ Recommended: rename component templates to `*.fluid.html`, like the primitives. 
 
 | 0.x                                 | 1.0                                   |
 | ----------------------------------- | ------------------------------------- |
-| `mount('select', callback)`         | `mountAll('ui:select', callback)`     |
-| `mountControlled('dialog', id, cb)` | `mount('ui:dialog', id, cb)`          |
+| `mount('select', callback)`         | `mountAll('ui:select', Select)`       |
+| `mountControlled('dialog', id, cb)` | `mount('ui:dialog', id, Dialog, cb)`  |
 | `getHydrationData('carousel', id)`  | `getHydrationData('ui:carousel', id)` |
 
 Every lookup takes the namespaced name, as you write the tag. A wrapper like `ui:navigationMenu.root` registers under `ui:navigationMenu`, a primitive you use directly under `primitives:<name>`.
@@ -132,10 +132,20 @@ Every lookup takes the namespaced name, as you write the tag. A wrapper like `ui
 import { mountAll } from 'fluid-primitives';
 import { Select } from 'fluid-primitives/select';
 
-mountAll('ui:select', ({ props }) => new Select(props).init());
+mountAll('ui:select', Select);
 ```
 
-Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrationData(...).props)`. The mount functions convert client props such as a Select `collection` into the objects the machine expects, and the raw hydration data fails with `findMany is not a function`. See [Mounting](/docs/client-utilities/mounting).
+The class is enough when you only start the component. Add a callback after it to pass a function such as `onValueChange`. A component without a class takes only the callback: `mountAll('ui:gallery', ({ part }) => ...)`.
+
+See [Mounting](/docs/client-utilities/mounting).
+
+### Read the props as plain data
+
+The `props` of a mount callback are the JSON of the server, and the class converts them in `new Select(props)` and in `updateProps()`. So in the callback:
+
+- The `collection` of a Select or Combobox is plain data. `toListCollection(props.collection)` makes a `ListCollection` of it, `getSourceCollection()` returns the one of a mounted instance.
+- The dates of a DatePicker are strings.
+- `registerClientPropConverters()` is gone. Convert the prop in the callback or in `transformProps()` of your class, see [Convert a prop on the client](/docs/core-concepts/arguments#content-convert-a-prop-on-the-client).
 
 ### Find parts with `part()` and `parts()`
 
@@ -174,20 +184,21 @@ The constructor stores the props, `init()` builds the machine and api. Call `ini
 
 ## Generate TypeScript types
 
-Optional: [jramke/fluid-types](https://packagist.org/packages/jramke/fluid-types) types the `props` of `mountAll()` and `mount()` per component. See [TypeScript](/docs/core-concepts/typescript).
+The class you pass to `mountAll()` types the props of a primitive. For your own props, run:
 
 ```bash
-composer require --dev jramke/fluid-types
-vendor/bin/typo3 typescript:generate
+vendor/bin/typo3 ui:types
 ```
 
-Add the output to your `tsconfig.json` with a glob. A plain `"types.generated"` entry reads as a file name because of the dot, and TypeScript skips the folder:
+It writes `types.generated/fluid-primitives.d.ts`. Add it to your `tsconfig.json` with a glob. A plain `"types.generated"` entry reads as a file name because of the dot, and TypeScript skips the folder:
 
 ```json
 {
     "include": ["src", "types.generated/*.d.ts"]
 }
 ```
+
+The command replaces the package `jramke/fluid-types` of the betas. Delete the files that package wrote (`types.d.ts`, `registry.d.ts` and `typescript-transformer-manifest.json`) and remove it with `composer remove --dev jramke/fluid-types`. Types such as `ui.SelectHydrationProps` are `HydrationPropsOf<'ui:select'>` now. If you tagged other PHP classes with `#[TypeScript]`, generate them with [spatie/typescript-transformer](https://github.com/spatie/typescript-transformer) itself. See [TypeScript](/docs/core-concepts/typescript).
 
 ## Check the result
 
