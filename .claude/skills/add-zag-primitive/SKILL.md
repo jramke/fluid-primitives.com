@@ -1,14 +1,14 @@
 ---
 name: add-zag-primitive
-description: Port a Zag.js state machine into a new Fluid Primitives headless component - PHP context, Fluid templates, TS Component class, a styled /ui wrapper, and a docs page. Use when asked to implement zag-js/<component> as a new primitive, add a new headless component to fluid-primitives, or port a Zag.js machine into this library.
+description: Port a Zag.js state machine into a new Fluid Primitives headless component - PHP context, Fluid templates, the client class of html-primitives, a styled /ui wrapper, and a docs page. Use when asked to implement zag-js/<component> as a new primitive, add a new headless component to fluid-primitives, or port a Zag.js machine into this library.
 ---
 
 # Add a Zag.js-based primitive
 
 Ports one Zag.js machine into this repo's three layers: the headless `fluid-primitives`
-primitive (PHP context + Fluid templates + TS `Component` class), the styled `/ui` wrapper in
+primitive (PHP context + Fluid templates, and the client class of `html-primitives`), the styled `/ui` wrapper in
 `packages/docs`, and its docs page. Read `CLAUDE.md` first (Context Class Pattern, Props
-Definition, Ref Pattern, Dependency Injection) - this skill only covers what's specific to
+Definition, Part Pattern, Dependency Injection) - this skill only covers what's specific to
 _porting a Zag machine_, not the general PHP/TS/Fluid conventions already documented there.
 
 Every input needed - machine source, prop/api types, CSS variables, data-attributes, keyboard behavior - is already installed
@@ -103,7 +103,7 @@ per CLAUDE.md's Context Class Pattern. Narrow `$this->get(...)` with `Jramke\Flu
 
 One `packages/fluid-primitives/Resources/Private/Primitives/<Component>/<Part>.fluid.html` per
 part from `<component>.anatomy.mjs` (`Root.fluid.html`, `Trigger.fluid.html`, etc.). Follow
-CLAUDE.md's Props Definition and Ref Pattern exactly (`<ui:prop>`, `{ui:ref(...)}`,
+CLAUDE.md's Props Definition and Part Pattern exactly (`<ui:prop>`, `{ui:part(...)}`,
 `{ui:attributes()}`). Add `{ui:asChild()}` too, inline right after `{ui:attributes()}`, on any part
 that renders its own wrapper tag - `asChild` is opt-in per part (see
 [composition.md](../../../packages/docs/Resources/Private/Content/docs/core-concepts/composition.md)),
@@ -125,7 +125,7 @@ keep the ones that prevent an incorrect first paint:
 
 - **Render server-side**: anything derivable from props alone at render time, where getting it
   wrong causes a visible flash before hydration - `role`, `type="button"`, the
-  `data-<component>-<part>` marker (via `ui:ref`), `data-state`, `data-disabled`, `data-orientation`, and boolean `aria-*` states
+  `data-<component>-<part>` marker (via `ui:part`), `data-state`, `data-disabled`, `data-orientation`, and boolean `aria-*` states
   that follow directly from a default/controlled prop (`aria-expanded`, `aria-checked`,
   `aria-selected`, `aria-disabled`). Render `hidden` wherever its absence would flash unstyled
   content before hydration (see `Collapsible/Content.fluid.html`, `Collapsible/Indicator.fluid.html`).
@@ -138,16 +138,19 @@ keep the ones that prevent an incorrect first paint:
 - When genuinely unsure whether a given attribute is safe to precompute from props alone, leave it
   client-only rather than guessing.
 
-## Step 6 - TypeScript `Component` class
+## Step 6 - The client class
 
-`packages/fluid-primitives/Resources/Private/Primitives/<Component>/<Component>.ts`, mirroring
-`Collapsible.ts`: `import * as <component> from '@zag-js/<component>'`, extend
-`Component<<component>.Props, <component>.Api>`, `static componentName = '<component>'`
-(camelCase if the package name is multi-word, e.g. `toggleGroup`), `initMachine`, `initApi`,
-`render()` spreading `api.get<Part>Props()` onto every ref'd element (the base class runs the hooks
-from `init()`, not the constructor, so a field assigned in `initMachine` is safe). Use `query`/`queryAll`
-for single/repeated parts and `spreadPropsByValue` for state-variant siblings (see `Collapsible.ts`'s
-indicator handling).
+The class is the one of `html-primitives`. `packages/fluid-primitives/Resources/Private/Primitives/<Component>/<Component>.ts`
+only passes it on, as `Tabs.ts` does:
+
+```ts
+// The component is that of html-primitives: Fluid renders its markup and first state, this mounts it.
+export { Tabs } from 'html-primitives/tabs';
+```
+
+If `html-primitives` does not have the component yet, add it there first with its `add-zag-component` skill. Write a class
+here only for what is Fluid's alone, such as translations from PHP or a `fetchUrl`: extend the one of `html-primitives` and
+override `transformProps()` or `getPartProps()` rather than `render()`.
 
 No `.entry.ts` lives under `Primitives/` itself - entry files are only created in the docs `/ui`
 wrapper (Step 8).

@@ -1,6 +1,10 @@
 {
     "api": {
         "api": {
+            "getFieldNamePrefix": {
+                "type": "() => string | undefined",
+                "description": "The Extbase argument namespace (`tx_events_list`) of the action the form submits to."
+            },
             "isSubmitting": {
                 "type": "boolean",
                 "description": "Whether the form is being submitted."
@@ -73,10 +77,6 @@
                 "type": "() => string",
                 "description": "The `action` of the form, an empty string if it has none."
             },
-            "getFieldNamePrefix": {
-                "type": "() => string | undefined",
-                "description": "The Extbase argument namespace (`tx_events_list`) of the action the form submits to."
-            },
             "getObjectName": {
                 "type": "() => string | undefined",
                 "description": "The `objectName` of the form: the name of the object its fields belong to."
@@ -95,35 +95,35 @@
             }
         },
         "context": {
-            "id": {
-                "type": "string",
-                "description": "The unique identifier of the form."
-            },
-            "validation": {
-                "type": "FormValidation | undefined",
-                "description": "Validates the values of the form on the client: a Standard Schema validator such as Zod, or a synchronous callback that gets the `values` and returns the errors by field name. It cannot be set from a Fluid template, only by constructing `Form` in your own entry file."
-            },
-            "objectName": {
-                "type": "string | undefined",
-                "description": "The object name that prefixes the names of nested form fields."
-            },
             "fieldNamePrefix": {
                 "type": "string | undefined",
                 "description": "The Extbase argument namespace (`tx_events_list`) `post()` prefixes the field names with. Set by the server from the plugin the form submits to."
             },
-            "inputDebounceMs": {
-                "type": "number | undefined",
-                "description": "How long the fields wait after the last change before they read their value, never less than 50. A `validate` that sends a request should not fire on every keystroke.",
-                "defaultValue": "100"
+            "onSubmit": {
+                "type": "((details: { values: FormValues; api: FormApi; event: Event; }) => Promise<FormSubmitResult> | FormSubmitResult) | undefined",
+                "description": "Called with the values once the form is valid and submitted. Return `true` for success, `false` for an error, or field errors to mark the form invalid. Send the values with `extbase.post(api.getAction(), values.toObject(), { prefix: api.getFieldNamePrefix(), objectName: api.getObjectName() })`: a 422 JSON response of `JsonValidationErrorsTrait` it throws is mapped to field errors, or to the error text of the form for the errors of the object itself."
+            },
+            "id": {
+                "type": "string",
+                "description": "The unique identifier of the form."
             },
             "validationMode": {
                 "type": "ValidationMode | undefined",
                 "description": "When the fields of the form validate, unless a field sets its own `validationMode`.",
                 "defaultValue": "\"auto\""
             },
-            "onSubmit": {
-                "type": "(({ values, api, event }: { values: FormValues; api: FormApi; event: JSX.FormEvent<HTMLElement>; }) => Promise<FormSubmitResult> | FormSubmitResult) | undefined",
-                "description": "Called with the values once the form is valid and submitted. Return `true` for success, `false` for an error, or field errors to mark the form invalid. Send the values with `extbase.post(api.getAction(), values.toObject(), { prefix: api.getFieldNamePrefix(), objectName: api.getObjectName() })`: a 422 JSON response of `JsonValidationErrorsTrait` it throws is mapped to field errors, or to the error text of the form for the errors of the object itself."
+            "validation": {
+                "type": "FormValidation | undefined",
+                "description": "Validates the values of the form on the client: a Standard Schema validator such as Zod, or a synchronous callback that gets the `values` and returns the errors by field name. It cannot be passed in the hydration data, only to `new Form()` or `mountAll()` in your own script."
+            },
+            "objectName": {
+                "type": "string | undefined",
+                "description": "The name of the object the form edits, under which a server keys its messages: `user.email` is the message of the field `email`, `user` the one of the form itself."
+            },
+            "inputDebounceMs": {
+                "type": "number | undefined",
+                "description": "How long the fields wait after the last change before they read their value, never less than 50. A `validate` that sends a request should not fire on every keystroke.",
+                "defaultValue": "100"
             },
             "render": {
                 "type": "((form: Form) => void) | undefined",

@@ -227,9 +227,9 @@ Data that every component needs - design tokens, the page locale, icons - lives 
 The library ships a default global context with two getters:
 
 - `locale` - the language of the current site as a BCP 47 tag like `de-DE`, `null` when the render has no request, for example in a test
-- `debug` - `true` in the Development application context
+- `debug` - `true` in the Development application context, turns on the client's [debug mode](/docs/client-utilities/globals#content-debug-mode)
 
-`getLocale()` is `final`, so your own global context adds getters and can override `getDebug()`, for example to turn the client's dev warnings on for a staging site. An override needs its own `#[ExposeToClient]`.
+`getLocale()` is `final`, so your own global context adds getters and can override `getDebug()`, for example to turn debug mode on for a staging site. An override needs its own `#[ExposeToClient]`.
 
 To add data, extend the library class and register it with `#[AsAlias]`:
 

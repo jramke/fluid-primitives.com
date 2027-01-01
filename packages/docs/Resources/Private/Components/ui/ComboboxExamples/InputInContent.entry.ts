@@ -5,7 +5,7 @@ import { Combobox } from 'fluid-primitives/combobox';
 
 const filter = createFilter({ sensitivity: 'base', locale: getGlobal('locale') });
 
-mount('ui:combobox', 'input-in-content', ({ props }) => {
+mount('ui:combobox', 'input-in-content', ({ props, part }) => {
     const combobox = new Combobox({
         ...props,
         // The trigger shows the selection, so the input starts empty every time the popup opens.
@@ -32,7 +32,7 @@ mount('ui:combobox', 'input-in-content', ({ props }) => {
     combobox.init();
 
     // The input lives in the popup, so the trigger has to show the selection itself.
-    const valueTextEl = combobox.hydrator.query('valueText');
+    const valueTextEl = part('valueText');
     if (valueTextEl) {
         const placeholder = valueTextEl.textContent ?? '';
         combobox.machine.subscribe(() => {

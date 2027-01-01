@@ -1,11 +1,10 @@
 import { mount, mountAll } from 'fluid-primitives';
 import { Toc } from 'fluid-primitives/toc';
 
-mountAll('ui:tocExamples.collapsible', ({ props, createHydrator }) => {
-    const hydrator = createHydrator();
-    const ring = hydrator.query('ring');
-    const number = hydrator.query('number');
-    const label = hydrator.query('label');
+mountAll('ui:tocExamples.collapsible', ({ props, part }) => {
+    const ring = part('ring');
+    const number = part('number');
+    const label = part('label');
     if (!ring || !number || !label) return;
 
     mount('ui:toc', `${props.id}-toc`, ({ props }) => {
@@ -15,7 +14,7 @@ mountAll('ui:tocExamples.collapsible', ({ props, createHydrator }) => {
                 const index = toc.api.items.findIndex(item => item.value === activeIds[0]);
                 ring.style.setProperty('--progress', String((index + 1) / toc.api.items.length));
                 number.textContent = String(index + 1);
-                label.textContent = toc.hydrator.queryAll('link')[index]?.textContent?.trim() ?? '';
+                label.textContent = toc.parts('link')[index]?.textContent?.trim() ?? '';
             },
         });
         return toc.init();

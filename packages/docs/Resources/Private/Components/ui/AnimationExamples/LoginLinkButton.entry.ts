@@ -4,11 +4,11 @@ import { animate } from 'motion';
 
 type Status = 'idle' | 'loading' | 'success';
 
-mountAll('ui:animationExamples.loginLinkButton', ({ props }) => {
+mountAll('ui:animationExamples.loginLinkButton', ({ props, signal }) => {
     const button = mount('ui:button', `${props.id}-button`, ({ props }) =>
         new Button(props).init()
     );
-    const root = button?.hydrator.query('root');
+    const root = button?.part('root');
     if (!button || !root) return;
 
     // A width cannot transition between two `auto` values, so Motion animates it from the old to the new width.
@@ -30,21 +30,25 @@ mountAll('ui:animationExamples.loginLinkButton', ({ props }) => {
     };
 
     let status: Status = 'idle';
-    button.api.addEventListener('click', () => {
-        if (status !== 'idle') return;
+    button.api.addEventListener(
+        'click',
+        () => {
+            if (status !== 'idle') return;
 
-        status = 'loading';
-        button.api.setLoading(true);
-        show('loading');
+            status = 'loading';
+            button.api.setLoading(true);
+            show('loading');
 
-        setTimeout(() => {
-            status = 'success';
-            button.api.setLoading(false);
-            show('success');
-        }, 1750);
-        setTimeout(() => {
-            status = 'idle';
-            show('idle');
-        }, 3500);
-    });
+            setTimeout(() => {
+                status = 'success';
+                button.api.setLoading(false);
+                show('success');
+            }, 1750);
+            setTimeout(() => {
+                status = 'idle';
+                show('idle');
+            }, 3500);
+        },
+        { signal }
+    );
 });

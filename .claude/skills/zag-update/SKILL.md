@@ -1,21 +1,22 @@
 ---
 name: zag-update
-description: 'Update the Zag.js packages of Fluid Primitives to a new release and work out what it means for the library: changes that need a change in our code, new things worth using, and fixes. Use when Zag.js has a new release (a stable version or a new prerelease) to bump to, or when asked to check what changed in Zag.'
+description: 'Move Fluid Primitives to a new Zag.js release after html-primitives did, and change what PHP, the Fluid templates, the registry and the docs need for it. Use when html-primitives has moved to a new Zag.js release, or when asked to update Zag in this repository.'
 ---
 
 # Zag update
 
-The library wraps Zag.js machines (`@zag-js/*`, pinned in `packages/fluid-primitives/package.json` and, for `docs`
-and `hotkeys`, in the root `package.json`). A new Zag release can rename a part, change a default or fix a bug our
-wrappers, Fluid templates, registry styles, docs and tests depend on. This skill bumps to the release, finds out what
-changed, sorts it by what it means for us, and implements what needs doing, one branch per change.
+Most of the client is `html-primitives`, which pins Zag.js and has its own `zag-update` skill (repository
+`jramke/html-primitives`, locally `../html-primitives`). Run that one first: it bumps Zag there, collects every change
+between the two releases and writes a report to its `.claude/zag-updates/<from>-to-<to>.md`. This skill is the second
+half: Fluid Primitives moves to that release of `html-primitives`, and what PHP, Fluid and the components with a client
+class of their own need is changed here.
 
 Reports and commits are persisted text: write them in plain language, not in caveman style.
 
 ## 1. Bump
 
-- **from** is the version the library pins now. **to** is the release to move to (`npm view @zag-js/core dist-tags`;
-  the prerelease line is `next`). Both have a tag `@zag-js/core@<version>` in `chakra-ui/zag`.
+- **from** is the version the library pins now. **to** is the one `html-primitives` pins. Move `html-primitives` in the
+  same step (`packages/fluid-primitives/package.json` and the root `package.json`).
 - Bump the library dependencies with `ddev npm run primitives:bump-zag <to>`, the two root dependencies
   (`@zag-js/docs`, `@zag-js/hotkeys`) by hand, then `ddev npm install`. All Zag packages must resolve to one copy:
   `ddev exec 'npm ls @zag-js/core'` shows no `invalid` and `packages/fluid-primitives/node_modules/@zag-js` does not
@@ -26,24 +27,9 @@ Reports and commits are persisted text: write them in plain language, not in cav
 types"` and `ddev npm run primitives:test`. Every failure belongs to the report under "Needs a change". The PHP tests
   (`ddev composer test`) matter once a change touched PHP or a template.
 
-## 2. Collect what changed
+## 2. Read what changed
 
-```bash
-git -C ~/personal/dev/zag fetch upstream --tags    # origin of that clone is the user's fork
-python3 .claude/skills/zag-update/collect-changes.py --repo ~/personal/dev/zag \
-    --from @zag-js/core@<from> --to @zag-js/core@<to> \
-    --lib packages/fluid-primitives/package.json --out <scratchpad>/collect
-```
-
-It writes `packages.txt` (machines added or removed), `used.txt` (CHANGELOG lines of the packages we depend on, directly
-or through other Zag packages), `other.txt` (everything else) and `commits.txt` (the commits worth reading). Read
-`used.txt` and `commits.txt` in full and skim `other.txt` for new things. What each is good for:
-
-- **CHANGELOGs** carry the intent and, for a breaking change, the migration. A release of the prerelease line also
-  carries the stable releases that were merged into it.
-- **Commits** catch what a CHANGELOG words badly. A `!` is a breaking change. Read the diff of anything ambiguous:
-  `git -C ~/personal/dev/zag show <sha> -- packages/machines/<name>` (`*.connect.ts`, `*.types.ts`, `*.machine.ts`).
-- **`packages.txt`** names new machines. Compare them with what the library already wraps.
+Read the report of `html-primitives`, above all its category "For fluid-primitives". Without a report, run the skill there first instead of collecting the changes a second time.
 
 ## 3. Sort every change
 

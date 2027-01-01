@@ -1,10 +1,10 @@
 import { mountAll } from 'fluid-primitives';
 import { toast } from '../Toaster/Toaster.entry';
 
-mountAll('ui:toastExamples.promise', ({ createHydrator }) => {
-    createHydrator()
-        .query('actions')
-        ?.addEventListener('click', () => {
+mountAll('ui:toastExamples.promise', ({ part, signal }) => {
+    part('actions')?.addEventListener(
+        'click',
+        () => {
             const sending = new Promise(resolve => setTimeout(resolve, 2000));
 
             toast.promise(sending, {
@@ -15,5 +15,7 @@ mountAll('ui:toastExamples.promise', ({ createHydrator }) => {
                 },
                 error: { title: 'The newsletter could not be sent' },
             });
-        });
+        },
+        { signal }
+    );
 });

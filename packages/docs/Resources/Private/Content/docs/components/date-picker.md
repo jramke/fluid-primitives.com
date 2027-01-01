@@ -41,7 +41,7 @@
                     <primitives:datePicker.nextTrigger view="day" />
                 </primitives:datePicker.viewControl>
                 <primitives:datePicker.table view="day">
-                    <primitives:datePicker.tableHeader />
+                    <primitives:datePicker.tableHead />
                     <primitives:datePicker.tableBody />
                 </primitives:datePicker.table>
             </primitives:datePicker.view>
@@ -53,7 +53,7 @@
 </primitives:datePicker.root>
 ```
 
-The calendar has three views: `day`, `month` and `year`. Render the views you need inside `content`, each as a `view` with its controls and its `table`. The demos loop over the views. Write them out one by one if they differ. The client builds the cells, the weekday headings and the options of `monthSelect` and `yearSelect`, because they depend on the locale and the month shown. The grid of an `inline` date picker is therefore empty until it hydrates: `showSkeleton="{true}"` on the `tableHeader` and the `tableBody` of the day view shows a placeholder meanwhile (see [Inline](#content-inline)).
+The calendar has three views: `day`, `month` and `year`. Render the views you need inside `content`, each as a `view` with its controls and its `table`. The demos loop over the views. Write them out one by one if they differ. The client builds the cells, the weekday headings and the options of `monthSelect` and `yearSelect`, because they depend on the locale and the month shown. The grid of an `inline` date picker is therefore empty until it hydrates: `showSkeleton="{true}"` on the `tableHead` and the `tableBody` of the day view shows a placeholder meanwhile (see [Inline](#content-inline)).
 
 ## Installation
 
@@ -182,7 +182,7 @@ const datePicker = new DatePicker({
             ["viewTrigger", "Switches to the next larger view. Renders a `<button>` element."],
             ["rangeText", "Shows the range of dates a view displays, like \"June 2025\". Renders a `<span>` element."],
             ["table", "Wraps the grid of a view. Renders a `<table>` element."],
-            ["tableHeader", "Holds the weekday headings of the day view, built on the client. Renders a `<thead>` element."],
+            ["tableHead", "Holds the weekday headings of the day view, built on the client. Renders a `<thead>` element."],
             ["tableBody", "Holds the days, months, or years of a view, built on the client. Renders a `<tbody>` element."],
             ["monthSelect", "Jumps to a month, its options built on the client. Renders a `<select>` element."],
             ["yearSelect", "Jumps to a year, its options built on the client. Renders a `<select>` element."],

@@ -113,7 +113,7 @@ Put both rules in a `validation` callback, see [Manual Client-Side Validation](/
 
 ### Show a field depending on another field
 
-Whenever a field named in `listenTo` changes, the root of the listening field dispatches `fluid-primitives:field:dependencychange`. `addDependencyChangeListener()` on the field handle subscribes to it and returns a function that removes the listener. `listenTo` takes several names, e.g. `listenTo="{0: 'arrival', 1: 'departure'}"`.
+Whenever a field named in `listenTo` changes, the root of the listening field dispatches `html-primitives:field:dependencychange`. `addDependencyChangeListener()` on the field handle subscribes to it and returns a function that removes the listener. `listenTo` takes several names, e.g. `listenTo="{0: 'arrival', 1: 'departure'}"`.
 
 This shows a `studentId` field with `listenTo="{0: 'ticketType'}"` when the ticket type is student:
 

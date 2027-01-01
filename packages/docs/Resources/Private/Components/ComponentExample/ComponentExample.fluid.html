@@ -25,7 +25,7 @@
                 <div class="component-example-preview z-1">{context.html -> f:format.raw()}</div>
                 <f:if condition="{collapsible}">
                     <f:then>
-                        <div class="component-example-code isolate" {ui:ref(name: 'collapsible')}>
+                        <div class="component-example-code isolate" {ui:part(name: 'collapsible')}>
                             <ui:collapsible.root collapsedHeight="120px" autoMount="{false}" rootId="{rootId}-collapsible">
                                 <f:render section="code" arguments="{_all}" />
                             </ui:collapsible.root>
@@ -75,7 +75,7 @@
                 </f:if>
                 <f:for each="{tabs}" as="tab" iteration="i">
                     <f:variable name="value">example-{i.index}</f:variable>
-                    <div {ui:ref(name: 'tab-actions' , value: value )} {f:if(condition: '{value} !== example-0' , then: 'hidden' )}>
+                    <div {ui:part(name: 'tab-actions' , value: value )} {f:if(condition: '{value} !== example-0' , then: 'hidden' )}>
                         <ui:clipboard.root value="{tab.templateRaw -> f:format.raw()}">
                             <ui:clipboard.trigger asChild="{true}">
                                 <ui:button variant="ghost" size="icon">

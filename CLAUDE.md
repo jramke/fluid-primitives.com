@@ -92,7 +92,7 @@ ddev composer mago:analyze    # Mago analyzer with its fixes applied (mago:analy
 
 A `PostToolUse` hook (`.claude/hooks/format.sh`) formats every file written or edited through Claude (PHP with Mago, the rest with Prettier).
 The Prettier config (`.prettierrc`) lives there too, the root `.prettierrc.mjs` reads it. The Mago/Rector rules live in `packages/fluid-primitives/` (`mago.toml`, `rector.php`) so its CI runs standalone; the root `mago.toml` (`extends`) and `rector.php` only add the monorepo paths and excludes.
-Mago is pinned exactly in the package (and locked in the root) on purpose: newer versions change what `--unsafe` rewrites. Bump both together.
+Mago is pinned exactly in the package (and locked in the root) on purpose: newer versions change what `--unsafe` rewrites. Rector is pinned the same way, with the PHPStan it runs on: the package has no lock file, so its CI would fail on the rules of a new release. Bump the package and the root together.
 
 ## Testing
 
@@ -118,8 +118,9 @@ packages/fluid-primitives/tests/
 
 - **Functional/Components/** - All component tests (Accordion, Checkbox, Dialog, etc.). These test the full integration: context logic → Fluid template → HTML output. This ensures the context is correct AND the template uses it correctly.
 - **Unit/** - Core infrastructure only (ComponentUtility, HydrationRegistry, TagAttributes, AbstractComponentContext). These are utilities/base classes not tied to specific components.
-- **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and the registration handshakes between components (Field and the primitives in it, Form and its Fields, the rows of a FieldArray), which are plain DOM events and attributes. Mirror the source path (`Client/Form/form.path.test.ts` for `Primitives/Form/src/form.path.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
+- **Client/** - TypeScript logic that runs in jsdom: pure helpers, machine guards/computed values, DOM helpers, and what Fluid adds to a html-primitives component (its templates, the Extbase submit, a control PHP rendered in a Field). What html-primitives does is tested there. Mirror the source path (`Client/Select/select.component.test.ts` for `Primitives/Select/Select.ts`). Behaviour that needs real focus, layout or paint (positioning, scrolling, popups) is verified in the docs site instead.
 - **Fixtures/\*.json** - contracts PHP and TypeScript both implement: `part-naming.json` (`data-<component>-<part>` attributes, scope keys; `Unit/ComponentRefUtilityTest` + `Client/hydration.test.ts`) and `list-collection.json` (the wire shape of a `ListCollection` and what it means; `Unit/ListCollectionTest` + `Client/list-collection.test.ts`). Both sides read the same vectors, so neither can drift. Add a vector there, not a second copy of the expectation.
+- **Fixtures/contract-cases.json** - what Zag renders on the server for every component, copied from `dist/contract-cases.json` of html-primitives. `Functional/Components/ZagFirstStateTest` compares the templates with it. Copy it again when you update html-primitives. A difference you keep goes into `KNOWN` of that test. Then run `npm run first-state` in the package too: it copies the rules `ui:part` reads into `Resources/Private/Contract/first-state.json`. The templates of the primitives write no state a rule covers (`hidden`, `data-state`, `aria-expanded`, `disabled`), `ui:part` does. A rule reads a prop as a template does, so a context computes one with a `getX()`, and the arguments of an item from `item` and `data` of `ui:part`. An attribute without a rule stays in the template.
 
 ### Running Tests
 
@@ -212,8 +213,8 @@ public function skipsPrimitivesNamespacesWhenExtractingBaseName(): void
 
 ## JSDoc for the public surface
 
-The API docs of the client utilities (`Client/src/lib`) and of the self-made machines
-(`Primitives/<Name>/src/*.machine.ts`) are generated from the TypeScript sources by
+The API docs of the client utilities (`Client/src/lib`) and of html-primitives' own machines (Field, Form, Input, ...: the
+`*.machine.ts` of `html-primitives`, whose package ships its sources) are generated from the TypeScript sources by
 `packages/docs/scripts/generate-api-docs.mjs` into `Content/generated/` (committed). Rerun
 `docs:generate` after touching a JSDoc or a public signature - `docs:generate:check` fails otherwise.
 
@@ -266,7 +267,8 @@ When a bug comes from Zag.js (a machine or the vanilla adapter) and not from how
 instead of working around it here: an issue and, where possible, a pull request on `chakra-ui/zag`. First check
 `upstream/v2`: when it is fixed there but not released, wait for the release (see the `zag-update` skill).
 
-Run the `zag-upstream` agent with the failure scenario. It confirms the cause in the Zag source, checks for an
+Run the `zag-upstream` agent of `html-primitives` (`../html-primitives/.claude/agents/`) with the failure scenario,
+in a session of that repository. It confirms the cause in the Zag source, checks for an
 existing issue, and writes `issue.md` and `plan.md` to `.claude/plans/<slug>/` in the fork (`../zag`, `jramke/zag`),
 without our library in them. A session in the fork implements the plan. Add a workaround here only when the user
 asks for one, mark it `// TODO(zag#<issue>)`, and remove it with the Zag release that fixes it.
@@ -298,41 +300,40 @@ import * as accordion from '@zag-js/accordion';
 import { Component, Machine, normalizeProps } from '../../Client';
 
 // Type-only imports when importing only types
-import type { FieldMachine } from '../Field/src/field.registry';
+import type { FieldContext } from 'html-primitives';
 ```
 
 ### Component Class Pattern
 
-Each primitive extends `Component<Props, Api>`:
+The classes are those of [html-primitives](https://github.com/jramke/html-primitives) (the repo next to this one),
+which mounts the parts Fluid rendered in their first state. A primitive re-exports its class, or extends
+it for what is Fluid's own:
 
 ```typescript
-export class Accordion extends Component<accordion.Props, accordion.Api> {
-    static componentName = 'accordion'; // Required: lowercase component name. Not `name` - every
-    // class (even a subclass that redeclares nothing) gets its own auto-assigned
-    // Function.prototype.name, which would silently shadow an inherited `static name`.
+// nothing of Fluid's own
+export { Tabs } from 'html-primitives/tabs';
 
-    initMachine(props: accordion.Props): Machine<any> {
-        return new Machine(accordion.machine, { ...defaultProps, ...props });
-    }
-
-    initApi() {
-        return accordion.connect(this.machine.service, normalizeProps);
-    }
-
-    render() {
-        // Hydrate DOM elements with state machine props
-        const rootEl = this.query('root');
-        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
-        // ... hydrate other elements
+// a default, a prop only Fluid has, an input PHP rendered
+export class Popover extends BasePopover {
+    transformProps(props: PopoverProps): PopoverProps {
+        return { ...props, positioning: { gutter: 6, ...props.positioning } };
     }
 }
 ```
 
+- What is not Fluid's own belongs in html-primitives: the Field binding, the machines of Form, Field and Input, a fix around Zag.
+  Change and release it there, then raise its version in `packages/fluid-primitives/package.json` and run
+  `npm install` in the package and here, as both have a lock file.
+- A getter argument of an item (`disabled`) goes through `ui:part(item: {...})`, never back from the DOM.
+- A class without a html-primitives counterpart extends `ZagComponent`, or `Component` when it renders its parts itself
+  (Pagination, Toaster). Both need `static componentName` (camelCase). Not `name`: every class gets its own
+  auto-assigned `Function.prototype.name`, which would silently shadow an inherited `static name`.
+
 `new Accordion(props)` only stores the props. `init()` runs `transformProps()` once - its result is
-`userProps` - then builds the hydrator, machine and api from it (`initHydrator()`, `initMachine()`,
-`initApi()`), renders and starts the machine. So `machine`/`api` don't exist before `init()`, and a
-field assigned inside `initMachine()` is safe: no overridable hook runs from the base constructor,
-before the subclass' field initializers.
+`userProps` - then builds the machine and api from it (`initMachine()`, `initApi()`), renders and
+starts the machine. So `machine`/`api` don't exist before `init()`, and a field assigned inside
+`initMachine()` is safe: no overridable hook runs from the base constructor, before the subclass' field
+initializers.
 
 ### Entry File Pattern
 
@@ -476,12 +477,12 @@ silently collapses to the default instead of testing truthiness. For that, cast 
 <ui:prop name="disabled" type="boolean" optional="{true}" client="{true}" />
 ```
 
-### Ref Pattern (for hydration)
+### Part Pattern (for hydration)
 
 ```html
 <div
     {f:if(condition: class, then: 'class="{class}"')}
-    {ui:ref(name: 'root', value: myOptionalValue, data: refData)}
+    {ui:part(name: 'root', value: myOptionalValue, data: refData)}
     {ui:attributes()}>
     <f:slot />
 </div>

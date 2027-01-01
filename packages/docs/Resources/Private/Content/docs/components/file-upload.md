@@ -111,7 +111,7 @@ Set `directory` to pick a whole folder in browsers that support `webkitdirectory
 
 The `itemTemplate` takes any markup. Leave out parts you can do without (this demo has no `itemSizeText`) and add your own, like a running "3 / 5 files selected" counter. Rejected files can have a template of their own: add a second `itemTemplate` with `type="{f:constant(name: 'Jramke\FluidPrimitives\Enum\FileUploadItemType::Rejected')}"`, here one without a preview. Without it, rejected items use the accepted template.
 
-Your own elements are `ui:ref`s with `context="fileUpload"`, in the root's slot or in the item template. A subclass of `FileUpload` fills them in `render()`, which runs after every change. `fileValue()` maps the `data-value` of a rendered item back to its `File`, which is how the demo shows each photo's modified date.
+Your own elements are `ui:part`s with `context="fileUpload"`, in the root's slot or in the item template. A subclass of `FileUpload` fills them in `render()`, which runs after every change. `fileValue()` maps the `data-value` of a rendered item back to its `File`, which is how the demo shows each photo's modified date.
 
 {% component: "ui:componentExample", arguments: { "componentName": "FileUploadExamples.customLayout", "additionalFiles": { "CustomLayout.entry.ts": "EXT:docs/Resources/Private/Components/ui/FileUploadExamples/CustomLayout.entry.ts" } } %}
 

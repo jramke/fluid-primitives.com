@@ -128,7 +128,7 @@ The title of this template says "Something went wrong" while the toast has no ti
 
 ### Fill an element of your own
 
-Pass the data of a toast as `meta`, and mark the element in the template with `ui:ref`. A subclass of `Toast` fills it, and a subclass of `Toaster` creates that toast. This demo has a toaster of its own for the cart, and each button passes the image of its product:
+Pass the data of a toast as `meta`, and mark the element in the template with `ui:part`. A subclass of `Toast` fills it, and a subclass of `Toaster` creates that toast. This demo has a toaster of its own for the cart, and each button passes the image of its product:
 
 {% component: "ui:componentExample", arguments: { "componentName": "ToastExamples.cart", "additionalFiles": {"Cart.entry.ts": "EXT:docs/Resources/Private/Components/ui/ToastExamples/Cart.entry.ts"} } %}
 
@@ -182,7 +182,7 @@ The toaster sets no `z-index`, give the region one that keeps the toasts above y
 
 ## Show TYPO3 flash messages
 
-Write a component of your own that renders the flash messages as JSON and marks the `<script>` with [`ui:ref`](/docs/viewhelpers/ref). `f:page.footerData` puts it at the end of the page, apart from the markup of your plugin:
+Write a component of your own that renders the flash messages as JSON and marks the `<script>` with [`ui:part`](/docs/viewhelpers/part). `f:page.footerData` puts it at the end of the page, apart from the markup of your plugin:
 
 **`Components/FlashMessages/FlashMessages.html`**:
 
@@ -191,7 +191,7 @@ Write a component of your own that renders the flash messages as JSON and marks 
 
 <f:flashMessages as="flashMessages" queueIdentifier="{queueIdentifier}">
     <f:page.footerData>
-        <script type="application/json" {ui:ref(name: 'messages')}>{flashMessages -> f:format.json() -> f:format.raw()}</script>
+        <script type="application/json" {ui:part(name: 'messages')}>{flashMessages -> f:format.json() -> f:format.raw()}</script>
     </f:page.footerData>
 </f:flashMessages>
 
@@ -222,8 +222,8 @@ export function showFlashMessages(
     );
 }
 
-mountAll('ui:flashMessages', ({ createHydrator }) => {
-    const script = createHydrator().query('messages');
+mountAll('ui:flashMessages', ({ part }) => {
+    const script = part('messages');
     if (!script) return;
 
     showFlashMessages(JSON.parse(script.textContent ?? '[]'));

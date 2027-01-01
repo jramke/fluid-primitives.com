@@ -1,7 +1,7 @@
 import { mountAll } from 'fluid-primitives';
 import { FieldArray, type FieldArrayAnnounceInfo } from 'fluid-primitives/field-array';
 
-mountAll('ui:fieldArray', ({ props }) => {
+mountAll('ui:fieldArray', ({ props, part }) => {
     const serverTranslations = props.translations as
         { rowAdded?: string; rowRemoved?: string } | undefined;
     const maxItems = props.maxItems as number | undefined;
@@ -26,10 +26,10 @@ mountAll('ui:fieldArray', ({ props }) => {
     });
 
     // Only the "Limiting Row Count" example authors a `status` ref inside its own row markup -
-    // `query` returns null for every other example, so this is a no-op there. Kept here
+    // `part()` returns null for every other example, so this is a no-op there. Kept here
     // rather than duplicated per-example since every example already shares this one entry file.
     function updateStatusText() {
-        const statusEl = fieldArray.hydrator.query<HTMLElement>('status');
+        const statusEl = part('status');
         if (!statusEl || maxItems === undefined) return;
 
         const count = fieldArray.api.getRows().length;

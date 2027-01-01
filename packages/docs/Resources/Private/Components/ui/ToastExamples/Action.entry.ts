@@ -1,10 +1,10 @@
 import { mountAll } from 'fluid-primitives';
 import { toast } from '../Toaster/Toaster.entry';
 
-mountAll('ui:toastExamples.action', ({ createHydrator }) => {
-    createHydrator()
-        .query('actions')
-        ?.addEventListener('click', () => {
+mountAll('ui:toastExamples.action', ({ part, signal }) => {
+    part('actions')?.addEventListener(
+        'click',
+        () => {
             toast.create({
                 title: 'Linen shirt removed from your cart',
                 action: {
@@ -12,5 +12,7 @@ mountAll('ui:toastExamples.action', ({ createHydrator }) => {
                     onClick: () => toast.create({ title: 'Linen shirt is back in your cart' }),
                 },
             });
-        });
+        },
+        { signal }
+    );
 });

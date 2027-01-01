@@ -13,3 +13,4 @@ public
 var
 vendor
 .claude/worktrees
+packages/fluid-primitives/tests/Fixtures/contract-cases.json

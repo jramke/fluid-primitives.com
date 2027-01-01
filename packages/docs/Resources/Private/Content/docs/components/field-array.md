@@ -68,7 +68,7 @@ With `itemCount="0"`, the `emptyState` shows until the first row is added.
 
 ### Limit the number of rows
 
-`minItems="1"` disables `removeTrigger` once one row is left, `maxItems="3"` disables `addTrigger` at three rows. The "2 of 3 added" text is your own element, marked with `{ui:ref(name: 'status', context: 'fieldArray')}` and updated from `onItemAdded` and `onItemRemoved`.
+`minItems="1"` disables `removeTrigger` once one row is left, `maxItems="3"` disables `addTrigger` at three rows. The "2 of 3 added" text is your own element, marked with `{ui:part(name: 'status', context: 'fieldArray')}` and updated from `onItemAdded` and `onItemRemoved`.
 
 {% component: "ui:componentExample", arguments: { "componentName": "FieldArrayExamples.limited" } %}
 

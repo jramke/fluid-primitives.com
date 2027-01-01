@@ -6,7 +6,7 @@
 
 
 
-Adds a root component to the client hydration data even when none of its tags carries [`ui:ref`](/docs/viewhelpers/ref).
+Adds a root component to the client hydration data even when none of its tags carries [`ui:part`](/docs/viewhelpers/part).
 
 Place it in the template of the root component. In any other template it throws an exception:
 

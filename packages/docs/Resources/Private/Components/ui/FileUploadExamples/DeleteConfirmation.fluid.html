@@ -38,14 +38,14 @@
         <ui:dialog.header>
             <ui:dialog.title>Remove file?</ui:dialog.title>
             <ui:dialog.description>
-                <span {ui:ref(name: 'pendingFileName', context: 'dialog')}>This file</span> will be removed from the upload. This can't be undone.
+                <span {ui:part(name: 'pendingFileName', context: 'dialog')}>This file</span> will be removed from the upload. This can't be undone.
             </ui:dialog.description>
         </ui:dialog.header>
         <ui:dialog.footer>
             <ui:dialog.close asChild="{true}">
                 <ui:button variant="secondary">Cancel</ui:button>
             </ui:dialog.close>
-            <button type="button" {ui:ref(name: 'confirmTrigger', context: 'dialog')} class="button button-default h-8 px-3.5 py-2.5">Remove file</button>
+            <button type="button" {ui:part(name: 'confirmTrigger', context: 'dialog')} class="button button-default h-8 px-3.5 py-2.5">Remove file</button>
         </ui:dialog.footer>
     </ui:dialog.content>
 </ui:dialog.root>

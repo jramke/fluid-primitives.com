@@ -12,16 +12,23 @@ mount('ui:fileUpload', 'delete-confirm', ({ props }) => {
     const fileUpload = new FileUpload(props);
     fileUpload.init();
 
-    const dialog = mount('ui:dialog', props.id, ({ props }) => {
-        const instance = new Dialog(props);
-        instance.init();
+    let pending: PendingDeletion | null = null;
+    let pendingFileNameEl: HTMLElement | null = null;
+
+    const dialog = mount('ui:dialog', props.id, ({ props, part, signal }) => {
+        const instance = new Dialog(props).init();
+        pendingFileNameEl = part('pendingFileName');
+        part('confirmTrigger')?.addEventListener(
+            'click',
+            () => {
+                if (pending) fileUpload.api.deleteFile(pending.file, pending.type);
+                pending = null;
+                instance.api.setOpen(false);
+            },
+            { signal }
+        );
         return instance;
     });
-
-    let pending: PendingDeletion | null = null;
-
-    const pendingFileNameEl = dialog?.hydrator.query<HTMLElement>('pendingFileName');
-    const confirmTriggerEl = dialog?.hydrator.query<HTMLButtonElement>('confirmTrigger');
 
     // FileUpload re-clones its item markup from `itemTemplate` on every accepted/rejected-files
     // change, so there's no stable per-item element a plain addEventListener could ever attach to
@@ -29,7 +36,7 @@ mount('ui:fileUpload', 'delete-confirm', ({ props }) => {
     // intercept a click before FileUpload's own bubbling-phase click handler - wired directly onto
     // each item's delete trigger via getItemDeleteTriggerProps() - runs and deletes immediately.
     // stopImmediatePropagation() is what actually stops that handler from firing.
-    fileUpload.hydrator.queryAll<HTMLElement>('itemGroup').forEach(itemGroupEl => {
+    fileUpload.parts<HTMLElement>('itemGroup').forEach(itemGroupEl => {
         itemGroupEl.addEventListener(
             'click',
             event => {
@@ -59,12 +66,6 @@ mount('ui:fileUpload', 'delete-confirm', ({ props }) => {
             },
             { capture: true }
         );
-    });
-
-    confirmTriggerEl?.addEventListener('click', () => {
-        if (pending) fileUpload.api.deleteFile(pending.file, pending.type);
-        pending = null;
-        dialog?.api.setOpen(false);
     });
 
     return fileUpload;

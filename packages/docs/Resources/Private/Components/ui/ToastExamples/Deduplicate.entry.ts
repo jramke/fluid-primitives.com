@@ -9,11 +9,11 @@ const shake = [
     { transform: 'translateX(0)' },
 ];
 
-mountAll('ui:toastExamples.deduplicate', ({ createHydrator }) => {
+mountAll('ui:toastExamples.deduplicate', ({ part, signal }) => {
     let saves = 0;
-    createHydrator()
-        .query('actions')
-        ?.addEventListener('click', () => {
+    part('actions')?.addEventListener(
+        'click',
+        () => {
             if (!toast.isVisible('draft')) saves = 0;
             saves++;
             const draft = { title: 'Draft saved', description: `Saved ${saves} times.` };
@@ -30,5 +30,7 @@ mountAll('ui:toastExamples.deduplicate', ({ createHydrator }) => {
                     .querySelector('[data-toast-root="draft"]')
                     ?.animate(shake, { duration: 300 });
             }
-        });
+        },
+        { signal }
+    );
 });

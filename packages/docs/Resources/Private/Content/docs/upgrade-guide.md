@@ -19,21 +19,25 @@ TYPO3 14.1 deprecated registering global Fluid namespaces in `$GLOBALS['TYPO3_CO
 
 ## Templates
 
-### Name refs in camelCase
+### Mark parts with `ui:part`
 
-`ui:ref` names are camelCase, like part names everywhere else. The rendered attribute is `data-<component>-<part>` with the root id as its value:
+`ui:ref` is `ui:part`, with the same arguments: replace `ui:ref(` with `ui:part(`. The old name still works and logs a deprecation, it is removed in 2.0.
+
+Part names are camelCase, like everywhere else. The rendered attribute is `data-<component>-<part>` with the root id as its value:
 
 ```html
 <!-- 0.x -->
 <button {ui:ref(name: 'next-trigger')}>Next</button>
 
 <!-- 1.0, renders data-carousel-next-trigger="«rootId»" -->
-<button {ui:ref(name: 'nextTrigger')}>Next</button>
+<button {ui:part(name: 'nextTrigger')}>Next</button>
 ```
 
-`ui:ref` renders no `data-scope` and `data-part`. Update CSS that selects your own parts by those attributes: `[data-scope=carousel][data-part=container]` becomes `[data-carousel-container]`.
+A digit and a capital, or several capitals, are named as Zag.js does it: the part `step2Label` of a `card` renders `data-card-step2label`, not `data-card-step2-label`. The part names in `{context}` follow the same rule. Change your CSS and those expressions if you have such a name.
 
-A per-item value goes into its own `value` argument, which also renders `data-value`: `{ui:ref(name: 'item', value: item.value, data: refData)}`. See [ui:ref](/docs/viewhelpers/ref).
+`ui:part` renders no `data-scope` and `data-part`. Update CSS that selects your own parts by those attributes: `[data-scope=carousel][data-part=container]` becomes `[data-carousel-container]`.
+
+A per-item value goes into its own `value` argument, which also renders `data-value`: `{ui:part(name: 'item', value: item.value, data: refData)}`. See [ui:part](/docs/viewhelpers/part).
 
 ### Forward props with `as`
 
@@ -133,18 +137,21 @@ mountAll('ui:select', ({ props }) => new Select(props).init());
 
 Mount components with `mountAll()` or `mount()`, not with `new Select(getHydrationData(...).props)`. The mount functions convert client props such as a Select `collection` into the objects the machine expects, and the raw hydration data fails with `findMany is not a function`. See [Mounting](/docs/client-utilities/mounting).
 
-### Find parts with the hydrator
+### Find parts with `part()` and `parts()`
 
-- `hydrator.getElement(part)` is `hydrator.query(part)`, `getElements` is `queryAll`.
-- Part names are camelCase: `hydrator.query('nextTrigger')`.
-- `new ComponentHydrator(name, rootId, doc)` takes no `ids` argument. Inside a mount callback, `createHydrator()` builds one for you.
-- In a component class, use `this.hydrator.query()` in place of `this.getElement()`.
+- In a component class, `this.getElement(part)` is `this.part(part)`, `getElements` is `this.parts(part)`.
+- A mount callback gets `part` and `parts`: `mountAll('ui:gallery', ({ part }) => part('image'))`.
+- Part names are camelCase: `part('nextTrigger')`.
+- `ComponentHydrator` is gone. `part()`, `parts()` and `selector()` are on the component and in the mount callback. Instead of `new ComponentHydrator('gallery', rootId)`, use `getComponentInstance('ui:gallery', rootId)?.part('image')`. It finds a mounted component, so a `mountAll` callback that returns none is not found: do the work in that callback.
+- A `Template` takes the component itself, or the data of the mount callback: `new Template(combobox, 'itemTemplate', { value })`.
+- On a primitive, TypeScript only accepts its own parts. Find a part you added with the `part` of the callback, or with `(this as PartOwner).part('statusText')` in a class that extends the primitive.
+- `stamp()` has no replacement. Clone a `Template` for an element you add in the browser, or set the attribute that `ui:part` renders yourself: `data-gallery-image` with the `id` of the instance.
 
-See [ComponentHydrator](/docs/client-utilities/component-hydrator).
+See [Parts](/docs/client-utilities/parts).
 
 ### Call `init()` on every component
 
-The constructor stores the props, `init()` builds the hydrator, machine and api. Call `init()` before you read `api` or `hydrator`. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
+The constructor stores the props, `init()` builds the machine and api. Call `init()` before you read `api` or find a part. A class that overrides `init()` returns `this`, so a mount callback can return `new Accordion(props).init()`.
 
 ## PHP
 
@@ -173,4 +180,4 @@ Add the output to your `tsconfig.json` with a glob. A plain `"types.generated"` 
 ## Check the result
 
 - Run `typo3 fluid:analyze` and `tsc --noEmit`.
-- Open each page type in the Development context. `devWarn()` messages start with `[fluid-primitives]` and point at a mount without hydration data or a component mounted twice.
+- Open each page type in the Development context. The console names every part that looked different before its component hydrated, and every `mount()` without hydration data. These messages start with `[html-primitives]`, see [Debug mode](/docs/client-utilities/globals#content-debug-mode).

@@ -13,11 +13,11 @@ mount('ui:pagination', 'event-archive', ({ props }) => {
             const response = await extbase.post(fetchUrl, { currentPage: page }, { signal });
             const { events } = (await response.json()) as { events: ArchiveEvent[] };
 
-            pagination.hydrator.query('events')!.replaceChildren(
+            pagination.part('events')!.replaceChildren(
                 ...events.map(({ title, city }) => {
-                    const row = new Template(pagination.hydrator, 'eventTemplate');
-                    row.query('title')!.textContent = title;
-                    row.query('city')!.textContent = city;
+                    const row = new Template(pagination, 'eventTemplate');
+                    row.part('title')!.textContent = title;
+                    row.part('city')!.textContent = city;
                     return row;
                 })
             );

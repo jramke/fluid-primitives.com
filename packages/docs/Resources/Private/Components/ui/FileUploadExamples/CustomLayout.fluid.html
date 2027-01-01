@@ -1,7 +1,7 @@
 <ui:fileUpload.root name="photos[]" accept="image/*" maxFiles="5" autoMount="{false}" rootId="custom-layout">
     <div class="flex items-center justify-between gap-4">
         <ui:fileUpload.label>Event Photos</ui:fileUpload.label>
-        <div {ui:ref(name: 'filesCounter', context: 'fileUpload')} class="text-muted-foreground text-xs">0 / 5 files selected</div>
+        <div {ui:part(name: 'filesCounter', context: 'fileUpload')} class="text-muted-foreground text-xs">0 / 5 files selected</div>
     </div>
     <ui:fileUpload.dropzone>
         <div class="grid gap-1">
@@ -16,7 +16,7 @@
         "Remove" trigger instead of the default icon button, and deliberately no file size.
     </f:comment>
     <f:comment>
-        `itemModifiedDate` has no corresponding part anywhere in FileUpload - it's a plain ui:ref,
+        `itemModifiedDate` has no corresponding part anywhere in FileUpload - it's a plain ui:part,
         populated entirely from userland JS (see CustomLayout.entry.ts), to test whether a consumer
         can show item-level data the primitive itself knows nothing about.
     </f:comment>
@@ -31,7 +31,7 @@
 
             <div class="grid min-w-0 flex-1 gap-0.5">
                 <ui:fileUpload.fileName class="truncate text-sm font-semibold" />
-                <div {ui:ref(name: 'itemModifiedDate', context: 'fileUpload')} class="text-muted-foreground text-[11px]"></div>
+                <div {ui:part(name: 'itemModifiedDate', context: 'fileUpload')} class="text-muted-foreground text-[11px]"></div>
             </div>
 
             <primitives:fileUpload.itemDeleteTrigger class="button button-ghost text-muted-foreground h-8 px-2.5 text-xs">Remove</primitives:fileUpload.itemDeleteTrigger>

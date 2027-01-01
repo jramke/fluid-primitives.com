@@ -193,13 +193,13 @@
         "examples": [
             {
                 "language": "typescript",
-                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.hydrator.query('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
+                "code": "class Counter extends Component<CounterProps, CounterApi> {\n    static componentName = 'counter';\n\n    initMachine(props: CounterProps) {\n        return new Machine(counter.machine, props);\n    }\n\n    initApi() {\n        return counter.connect(this.machine.service, normalizeProps);\n    }\n\n    render() {\n        const rootEl = this.part('root');\n        if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());\n    }\n}"
             }
         ],
-        "declaration": "abstract class Component<Props, Api>",
+        "declaration": "abstract class Component<Props extends BaseProps = any, Api = any> extends BaseComponent<Props, Api>",
         "constructorParams": [
             {
-                "name": "initialProps",
+                "name": "props",
                 "type": "Props"
             },
             {
@@ -213,18 +213,8 @@
             {
                 "name": "document",
                 "type": "Document",
+                "readonly": true,
                 "description": "The document the component renders into."
-            },
-            {
-                "name": "namespace",
-                "type": "string",
-                "optional": true,
-                "description": "The Fluid namespace identifier (e.g. \"ui\") this instance was mounted under - assigned by `mountAll`/`mount` right after their callback returns, so not yet available while it runs (`init()` included)."
-            },
-            {
-                "name": "static componentName",
-                "type": "string",
-                "description": "The name of the component, in camelCase. Every subclass has to set it."
             },
             {
                 "name": "doc",
@@ -233,125 +223,16 @@
                 "description": "Alias of `document`."
             },
             {
-                "name": "machine",
-                "type": "Machine<any>",
+                "name": "namespace",
+                "type": "string | undefined",
                 "readonly": true,
-                "description": "Created by `init` - reading it earlier throws."
-            },
-            {
-                "name": "api",
-                "type": "Api",
-                "readonly": true,
-                "description": "Created by `init` - reading it earlier throws."
-            },
-            {
-                "name": "hydrator",
-                "type": "ComponentHydrator",
-                "readonly": true,
-                "description": "Finds the component's parts by name, see `ComponentHydrator.query`. Created by `init` - reading it earlier throws."
-            },
-            {
-                "name": "userProps",
-                "type": "Props",
-                "readonly": true,
-                "description": "The props the instance runs on - what `transformProps` made of the ones it was created with. Created by `init` - reading it earlier throws."
+                "description": "The Fluid namespace identifier (e.g. \"ui\") the instance was mounted under."
             }
         ],
         "methods": [
             {
-                "name": "initMachine",
-                "summary": "Creates the machine from the props. Called once by `init()`.",
-                "signatures": [
-                    {
-                        "signature": "initMachine(props: Props): Machine<any>",
-                        "params": [
-                            {
-                                "name": "props",
-                                "type": "Props"
-                            }
-                        ],
-                        "returns": {
-                            "type": "Machine<any>"
-                        }
-                    }
-                ],
-                "title": "initMachine()"
-            },
-            {
-                "name": "initApi",
-                "summary": "Connects the machine to its api. Called by `init()` and again after every state change.",
-                "signatures": [
-                    {
-                        "signature": "initApi(): Api",
-                        "returns": {
-                            "type": "Api"
-                        }
-                    }
-                ],
-                "title": "initApi()"
-            },
-            {
-                "name": "initHydrator",
-                "summary": "Creates the hydrator that finds the parts of the component. It needs the `id` prop.",
-                "signatures": [
-                    {
-                        "signature": "initHydrator(props: Props): ComponentHydrator",
-                        "params": [
-                            {
-                                "name": "props",
-                                "type": "Props"
-                            }
-                        ],
-                        "returns": {
-                            "type": "ComponentHydrator"
-                        }
-                    }
-                ],
-                "title": "initHydrator()"
-            },
-            {
-                "name": "init",
-                "summary": "Builds everything the instance runs on - `userProps`, hydrator, machine and api - then renders once and starts the machine. Call it once after constructing.",
-                "signatures": [
-                    {
-                        "signature": "init(): this",
-                        "returns": {
-                            "type": "this",
-                            "description": "The instance itself, so a `mountAll()`/`mount()` callback can return it right away: `return new Collapsible(props).init();`."
-                        }
-                    }
-                ],
-                "title": "init()"
-            },
-            {
-                "name": "refresh",
-                "summary": "Renders again with no prop change behind it. Use it after changing the DOM directly, e.g. after inserting a new `Template` instance, for a primitive with no prop that causes a render on its own. Combobox and Select don't need it: `updateProps({ collection })` already renders.",
-                "signatures": [
-                    {
-                        "signature": "refresh(): void",
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "refresh()"
-            },
-            {
-                "name": "getName",
-                "summary": "The `componentName` of the class.",
-                "signatures": [
-                    {
-                        "signature": "getName(): string",
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "getName()"
-            },
-            {
                 "name": "getClientName",
-                "summary": "Kebab form of `getName` - what actually appears in DOM-facing identifiers (part attribute names, hydration keys). See `ComponentHydrator.clientComponentName`.",
+                "summary": "Kebab form of `getName` - what actually appears in DOM-facing identifiers (part attribute names).",
                 "signatures": [
                     {
                         "signature": "getClientName(): string",
@@ -361,103 +242,6 @@
                     }
                 ],
                 "title": "getClientName()"
-            },
-            {
-                "name": "transformProps",
-                "summary": "Override to adjust the props before anything else sees them, e.g. to wrap a callback prop. Runs once, first in `init`: the result becomes `userProps`, which `initHydrator()` and `initMachine()` receive.",
-                "signatures": [
-                    {
-                        "signature": "transformProps(props: Props): Props",
-                        "params": [
-                            {
-                                "name": "props",
-                                "type": "Props"
-                            }
-                        ],
-                        "returns": {
-                            "type": "Props"
-                        }
-                    }
-                ],
-                "title": "transformProps()"
-            },
-            {
-                "name": "updateProps",
-                "summary": "Changes props at runtime. Only the ones you pass change, the others stay.",
-                "signatures": [
-                    {
-                        "signature": "updateProps(newProps: Partial<Props>): void",
-                        "params": [
-                            {
-                                "name": "newProps",
-                                "type": "Partial<Props>"
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "updateProps()"
-            },
-            {
-                "name": "destroy",
-                "summary": "Stops the machine, releases the hydrator and forgets the instance: `getComponentInstance()` no longer finds it, and `mount()` mounts its `rootId` again.",
-                "signatures": [
-                    {
-                        "signature": "destroy(): void",
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "destroy()"
-            },
-            {
-                "name": "spreadProps",
-                "summary": "Applies the attributes and event handlers of a part's props to its element.",
-                "signatures": [
-                    {
-                        "signature": "spreadProps(node: HTMLElement, attrs: Attrs): void",
-                        "params": [
-                            {
-                                "name": "node",
-                                "type": "HTMLElement"
-                            },
-                            {
-                                "name": "attrs",
-                                "type": "Attrs"
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "spreadProps()"
-            },
-            {
-                "name": "spreadTextControlProps",
-                "summary": "`spreadTextControlProps`: for a text control that mirrors what the user typed.",
-                "signatures": [
-                    {
-                        "signature": "spreadTextControlProps(node: HTMLInputElement | HTMLTextAreaElement, attrs: Attrs): void",
-                        "params": [
-                            {
-                                "name": "node",
-                                "type": "HTMLInputElement | HTMLTextAreaElement"
-                            },
-                            {
-                                "name": "attrs",
-                                "type": "Attrs"
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "spreadTextControlProps()"
             },
             {
                 "name": "render",
@@ -475,237 +259,54 @@
         ]
     },
     "ComponentHydrationData": {
-        "kind": "interface",
+        "kind": "type",
         "name": "ComponentHydrationData",
-        "summary": "The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`.",
-        "members": [
-            {
-                "name": "autoMount",
-                "type": "boolean",
-                "description": "Whether the instance mounts on its own: `false` when it was rendered with `autoMount=\"{false}\"`."
-            },
-            {
-                "name": "props",
-                "type": "{ id: string; ids: { [key: string]: string }; [key: string]: unknown; }",
-                "description": "The props of the instance. Typed per component by `HydrationPropsRegistry`."
-            }
-        ]
-    },
-    "ComponentHydrator": {
-        "kind": "class",
-        "name": "ComponentHydrator",
-        "summary": "Finds the parts of one component instance. Every part that `ui:ref` renders carries a `data-<component>-<part>=\"<rootId>\"` attribute, so a lookup needs no id and searches the whole document by default. That is also what finds content that was portaled away from the root.",
-        "declaration": "class ComponentHydrator",
-        "constructorParams": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The name of the component, in camelCase."
-            },
-            {
-                "name": "rootId",
-                "type": "string | undefined",
-                "description": "The `rootId` the component was rendered with. Throws if it is missing."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "optional": true,
-                "default": "document",
-                "description": "The document the parts are searched in."
-            }
-        ],
-        "properties": [
-            {
-                "name": "componentName",
-                "type": "string",
-                "description": "The name of the component, in camelCase."
-            },
-            {
-                "name": "clientComponentName",
-                "type": "string",
-                "description": "The kebab-case form of `componentName`, as it appears in attribute names."
-            },
-            {
-                "name": "doc",
-                "type": "Document",
-                "description": "The document the parts are searched in."
-            },
-            {
-                "name": "rootId",
-                "type": "string",
-                "description": "The `rootId` the component was rendered with."
-            }
-        ],
-        "methods": [
-            {
-                "name": "attr",
-                "summary": "The name of the attribute that marks `part`, e.g. `data-accordion-item-trigger`.",
-                "signatures": [
-                    {
-                        "signature": "attr(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "attr()"
-            },
-            {
-                "name": "selector",
-                "summary": "The CSS selector of every element of `part` that belongs to this instance.",
-                "signatures": [
-                    {
-                        "signature": "selector(part: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "selector()"
-            },
-            {
-                "name": "scopeKey",
-                "summary": "The key that identifies `part`, and optionally one `value` of it, across this instance.",
-                "signatures": [
-                    {
-                        "signature": "scopeKey(part: string, value?: string): string",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string"
-                            },
-                            {
-                                "name": "value",
-                                "type": "string",
-                                "optional": true
-                            }
-                        ],
-                        "returns": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "title": "scopeKey()"
-            },
-            {
-                "name": "query",
-                "summary": "Finds the first element of `part`.",
-                "signatures": [
-                    {
-                        "signature": "query<T extends Element = HTMLElement>(part: string, parent?: Element | Document): T | null",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The name of the part, in camelCase."
-                            },
-                            {
-                                "name": "parent",
-                                "type": "Element | Document",
-                                "optional": true,
-                                "default": "this.doc",
-                                "description": "Where to search, the whole document by default."
-                            }
-                        ],
-                        "returns": {
-                            "type": "T | null",
-                            "description": "The element, or `null` if there is none."
-                        }
-                    }
-                ],
-                "title": "query()"
-            },
-            {
-                "name": "queryAll",
-                "summary": "Finds every element of `part`.",
-                "signatures": [
-                    {
-                        "signature": "queryAll<T extends Element = HTMLElement>(part: string, parent?: Element | Document): T[]",
-                        "params": [
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The name of the part, in camelCase."
-                            },
-                            {
-                                "name": "parent",
-                                "type": "Element | Document",
-                                "optional": true,
-                                "default": "this.doc",
-                                "description": "Where to search, the whole document by default."
-                            }
-                        ],
-                        "returns": {
-                            "type": "T[]"
-                        }
-                    }
-                ],
-                "title": "queryAll()"
-            },
-            {
-                "name": "stamp",
-                "summary": "Marks an element as `part` of this instance, like `ui:ref` does on the server. For elements you create after hydration.",
-                "signatures": [
-                    {
-                        "signature": "stamp(element: Element, part: string, value?: string): void",
-                        "params": [
-                            {
-                                "name": "element",
-                                "type": "Element",
-                                "description": "The element to mark."
-                            },
-                            {
-                                "name": "part",
-                                "type": "string",
-                                "description": "The name of the part, in camelCase."
-                            },
-                            {
-                                "name": "value",
-                                "type": "string",
-                                "optional": true,
-                                "description": "Sets `data-value`, for a part that exists once per item."
-                            }
-                        ],
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "stamp()"
-            },
-            {
-                "name": "destroy",
-                "summary": "Nothing to release yet, it exists so every instance can be destroyed alike.",
-                "signatures": [
-                    {
-                        "signature": "destroy(): void",
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "destroy()"
-            }
-        ]
+        "summary": "The hydration entry of one component instance, as PHP renders it for `mountAll()` and `mount()`: The entry of html-primitives with the props Fluid writes.",
+        "declaration": "type ComponentHydrationData = HydrationEntry & { props: { id: string; ids: { [key: string]: string }; [key: string]: unknown; }; }"
     },
     "ConverterMachineProps": {
         "kind": "type",
         "name": "ConverterMachineProps",
         "summary": "The shape each prop of a converters object has after conversion. Use it for the `HydrationPropsOverrides` of a component, derived from the converters with `typeof` instead of typed a second time.",
         "declaration": "type ConverterMachineProps<T extends ClientPropConverterMap> = { [K in keyof T]: T[K] extends ClientPropConverter<any, infer TMachine> ? TMachine : never; }"
+    },
+    "defineComponent": {
+        "kind": "function",
+        "name": "defineComponent",
+        "summary": "Turns a Zag package into a component class. The class spreads the props of every part of the api, and its `ssr()` writes the same attributes on the server.",
+        "examples": [
+            {
+                "language": "ts",
+                "code": "import * as tabs from '@zag-js/tabs';\n\nexport class Tabs extends defineComponent('tabs', tabs) {}"
+            }
+        ],
+        "signatures": [
+            {
+                "signature": "defineComponent<Z extends ZagModule>(name: string, zag: Z, options?: DefineComponentOptions<ZagApi<Z>>): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>>",
+                "params": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "description": "The name of the Zag anatomy in camelCase, e.g. `tabs` or `toggleGroup`."
+                    },
+                    {
+                        "name": "zag",
+                        "type": "Z",
+                        "description": "The Zag package."
+                    },
+                    {
+                        "name": "options",
+                        "type": "DefineComponentOptions<ZagApi<Z>>",
+                        "optional": true,
+                        "default": "{}",
+                        "description": "The keys of parts told apart by more than `value` and `index`, and the texts of parts that show one."
+                    }
+                ],
+                "returns": {
+                    "type": "typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>>"
+                }
+            }
+        ]
     },
     "DelayedIndicator": {
         "kind": "class",
@@ -797,29 +398,6 @@
                         "name": "root",
                         "type": "Element | Document",
                         "description": "The element that is about to be removed, or was just removed."
-                    }
-                ],
-                "returns": {
-                    "type": "void"
-                }
-            }
-        ]
-    },
-    "devWarn": {
-        "kind": "function",
-        "name": "devWarn",
-        "summary": "Warns in the console, but only on a page rendered in the development context.",
-        "signatures": [
-            {
-                "signature": "devWarn(message: string, ...details: unknown[]): void",
-                "params": [
-                    {
-                        "name": "message",
-                        "type": "string"
-                    },
-                    {
-                        "name": "...details",
-                        "type": "unknown[]"
                     }
                 ],
                 "returns": {
@@ -958,50 +536,33 @@
             }
         ]
     },
-    "FieldAwareComponent": {
-        "kind": "class",
-        "name": "FieldAwareComponent",
-        "summary": "Base class of a primitive that can sit inside a Field. It takes `name`, `disabled`, `readOnly`, `required` and `invalid` from the closest Field and follows its changes, and it tells the field once it has hydrated.",
-        "declaration": "abstract class FieldAwareComponent<Props, Api> extends Component<Props, Api>",
-        "methods": [
+    "FieldContext": {
+        "kind": "interface",
+        "name": "FieldContext",
+        "summary": "What a Field gives the component inside it that has a `control` part: `provide(el, 'field', …)`. A component of your own that holds others, such as a group of checkboxes, provides one too, and its components take the state from it and not from the Field around it.",
+        "members": [
             {
-                "name": "init",
-                "summary": "Builds the component like `Component.init()`, then tells the field that it is hydrated.",
-                "signatures": [
-                    {
-                        "signature": "init(): this",
-                        "returns": {
-                            "type": "this"
-                        }
-                    }
-                ],
-                "title": "init()"
+                "name": "props",
+                "type": "(component: ZagComponent) => Record<string, unknown>",
+                "description": "The props the component takes where it sets none itself, e.g. `disabled` and `name`. `ids` are merged with its own, and a callback runs before the component's own one."
             },
             {
-                "name": "subscribeToFieldService",
-                "summary": "Applies every later change of the field to the machine props. It waits for the field if that has not registered yet, and does nothing when there is no field around.",
-                "signatures": [
-                    {
-                        "signature": "subscribeToFieldService(): void",
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "subscribeToFieldService()"
+                "name": "attrs",
+                "type": "Attrs",
+                "optional": true,
+                "description": "Attributes for the `control` part, such as the field's `aria-describedby`."
             },
             {
-                "name": "destroy",
-                "summary": "Stops the machine and releases the hydrator, and takes its constraint back from the field.",
-                "signatures": [
-                    {
-                        "signature": "destroy(): void",
-                        "returns": {
-                            "type": "void"
-                        }
-                    }
-                ],
-                "title": "destroy()"
+                "name": "mounted",
+                "type": "(component: ZagComponent) => void",
+                "optional": true,
+                "description": "Runs when the component mounted inside, or when the context reached a mounted one."
+            },
+            {
+                "name": "constrain",
+                "type": "(constraint: ((value: string) => unknown) | null) => void",
+                "optional": true,
+                "description": "Takes a rule only the component knows, such as a soft `maxLength`: the Field runs it on every validation, see `ZagComponent.fieldConstraint()`. `null` takes it back."
             }
         ]
     },
@@ -1051,7 +612,7 @@
                 "name": "debug",
                 "type": "boolean",
                 "optional": true,
-                "description": "Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). Gates the client's dev-only warnings (`devWarn()`), which never run unless this is true. Nothing for a consumer to configure, and nothing is stripped from the production bundle either way."
+                "description": "Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). It turns on the warnings of the library and the checks of html-primitives (its `debug()`), also in a production build."
             }
         ]
     },
@@ -1061,7 +622,7 @@
         "summary": "Finds a component instance that is already mounted, by the namespaced name it was mounted with and its hydration id (the `id` prop it was rendered with). Works for instances from `mountAll()` and `mount()` alike. It is for primitives that compose two independent instances of themselves at runtime, e.g. the submenus of a Menu.",
         "signatures": [
             {
-                "signature": "getComponentInstance<T extends Component<unknown, unknown> = Component<unknown, unknown>>(componentName: string, id: string): T | undefined",
+                "signature": "getComponentInstance<T extends Component<any, any> = Component<any, any>>(componentName: string, id: string): T | undefined",
                 "params": [
                     {
                         "name": "componentName",
@@ -1133,6 +694,44 @@
             }
         ]
     },
+    "getHydrationData": {
+        "kind": "function",
+        "name": "getHydrationData",
+        "summary": "The hydration data of a component, by root id, or of one instance. The record is the live one of html-primitives: an entry added to it mounts like one from the server.",
+        "signatures": [
+            {
+                "signature": "getHydrationData(component: string): Record<string, HydrationEntry>",
+                "params": [
+                    {
+                        "name": "component",
+                        "type": "string",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    }
+                ],
+                "returns": {
+                    "type": "Record<string, HydrationEntry>"
+                }
+            },
+            {
+                "signature": "getHydrationData(component: string, id: string): HydrationEntry | null",
+                "params": [
+                    {
+                        "name": "component",
+                        "type": "string",
+                        "description": "The namespaced name, e.g. `ui:select`."
+                    },
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "description": "The root id of one instance."
+                    }
+                ],
+                "returns": {
+                    "type": "HydrationEntry | null"
+                }
+            }
+        ]
+    },
     "HydrationPropsFor": {
         "kind": "type",
         "name": "HydrationPropsFor",
@@ -1155,15 +754,33 @@
             }
         ]
     },
-    "isDebug": {
+    "inject": {
         "kind": "function",
-        "name": "isDebug",
-        "summary": "Whether the server rendered the page in TYPO3's development context.",
+        "name": "inject",
+        "summary": "Takes the value of the closest element around `el` that provides `key`, see `provide()`. `listener` runs at once, and again whenever that value changes or another provider becomes the closest one. It gets the value, `undefined` when there is none, and the element that provides it.",
         "signatures": [
             {
-                "signature": "isDebug(): boolean",
+                "signature": "inject<T>(el: Element, key: string, listener: (value: T | undefined, provider: Element | undefined) => void): () => void",
+                "params": [
+                    {
+                        "name": "el",
+                        "type": "Element",
+                        "description": "The element of the component, usually its root."
+                    },
+                    {
+                        "name": "key",
+                        "type": "string",
+                        "description": "What the value is, e.g. `field`."
+                    },
+                    {
+                        "name": "listener",
+                        "type": "(value: T | undefined, provider: Element | undefined) => void",
+                        "description": "Gets the value."
+                    }
+                ],
                 "returns": {
-                    "type": "boolean"
+                    "type": "() => void",
+                    "description": "A function that stops listening."
                 }
             }
         ]
@@ -1171,7 +788,7 @@
     "Machine": {
         "kind": "class",
         "name": "Machine",
-        "summary": "The Zag machine runtime that components run on. It takes `Partial` props: the `id` that Zag requires is guaranteed at runtime by `Component.initHydrator()`.",
+        "summary": "The Zag machine runtime that components run on. It takes `Partial` props, as `splitProps()` returns them: `Component.build()` checks the `id` Zag requires.",
         "declaration": "class Machine<T extends MachineSchema> extends VanillaMachine<T>",
         "constructorParams": [
             {
@@ -1209,35 +826,41 @@
     "mergeProps": {
         "kind": "external",
         "name": "mergeProps",
-        "package": "@zag-js/vanilla"
+        "package": "html-primitives"
     },
     "mount": {
         "kind": "function",
         "name": "mount",
-        "summary": "Mounts one instance by its `rootId`, also one that was rendered with `autoMount=\"{false}\"`. Like `mountAll()`, it skips an instance that is already mounted: it returns that one and does not call `callback`, so a script that runs twice still gets one instance. To mount it again, call `destroy()` on it first. `getComponentInstance()` and `destroyComponentsWithin()` find it like any other.\n\nThe `props` in the callback are typed like those of `mountAll()`.",
+        "summary": "Mounts one instance by its `rootId`, also one rendered with `autoMount=\"{false}\"`. It skips an instance that is already mounted and returns that one without calling `callback`. As with `mountAll()`, the instance is destroyed once every element it rendered onto has left the page. Call `mount()` again when its markup comes back.",
+        "examples": [
+            {
+                "language": "typescript",
+                "code": "const dialog = mount('ui:dialog', 'my-dialog', ({ props }) => new Dialog(props).init());"
+            }
+        ],
         "signatures": [
             {
-                "signature": "mount<K extends KnownComponentName | (string & {}), T extends Component<unknown, unknown>>(componentName: K, rootId: string, callback: (data: { autoMount: boolean; props: HydrationPropsFor<Extract<K, string>>; createHydrator: () => ComponentHydrator; }) => T | void): T | undefined",
+                "signature": "mount<K extends KnownComponentName | (string & {}), T extends Component<any, any>>(componentName: K, rootId: string, callback: (data: MountData<Extract<K, string>>) => T | void): T | undefined",
                 "params": [
                     {
                         "name": "componentName",
                         "type": "K",
-                        "description": "The namespaced name, e.g. `ui:dialog`."
+                        "description": "The namespaced name, e.g. `ui:select`."
                     },
                     {
                         "name": "rootId",
                         "type": "string",
-                        "description": "The `rootId` the component was rendered with."
+                        "description": "The `rootId` the instance was rendered with."
                     },
                     {
                         "name": "callback",
-                        "type": "(data: { autoMount: boolean; props: HydrationPropsFor<Extract<K, string>>; createHydrator: () => ComponentHydrator; }) => T | void",
+                        "type": "(data: MountData<Extract<K, string>>) => T | void",
                         "description": "Creates the instance and returns it."
                     }
                 ],
                 "returns": {
                     "type": "T | undefined",
-                    "description": "The instance, the one already mounted, or `undefined` if there is no hydration entry for `rootId`."
+                    "description": "The instance, or `undefined` if the callback returned none or there is no hydration data for it."
                 }
             }
         ]
@@ -1245,7 +868,7 @@
     "mountAll": {
         "kind": "function",
         "name": "mountAll",
-        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. A callback that returns no instance runs once per hydration entry. Calling `mountAll()` again replaces the callback and skips what is mounted.\n\nThe `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component without generated types gets an untyped bag.",
+        "summary": "Mounts every instance of a component that is not mounted yet and was not rendered with `autoMount=\"{false}\"`, and keeps doing so for markup that is added to the page later: a row of a FieldArray, a clone of a `Template`, HTML that Turbo or a `fetch()` swapped in. An instance is destroyed once every element it rendered onto has left the page, and mounts again when its markup comes back. The same goes for a callback that returns no instance: its `signal` aborts, and it runs again, as long as the template has a `ui:part` to follow. Return the component if you create one, or it starts a second time. Calling `mountAll()` again replaces the callback and skips what is mounted.\n\nThe `props` in the callback are typed from `componentName` via `HydrationPropsFor`. A component without generated types gets an untyped bag.",
         "examples": [
             {
                 "language": "typescript",
@@ -1254,7 +877,7 @@
         ],
         "signatures": [
             {
-                "signature": "mountAll<K extends KnownComponentName | (string & {})>(componentName: K, callback: (data: { autoMount: boolean; props: HydrationPropsFor<Extract<K, string>>; createHydrator: () => ComponentHydrator; }) => Component<unknown, unknown> | void): void",
+                "signature": "mountAll<K extends KnownComponentName | (string & {})>(componentName: K, callback: (data: MountData<Extract<K, string>>) => Component<any, any> | void): void",
                 "params": [
                     {
                         "name": "componentName",
@@ -1263,7 +886,7 @@
                     },
                     {
                         "name": "callback",
-                        "type": "(data: { autoMount: boolean; props: HydrationPropsFor<Extract<K, string>>; createHydrator: () => ComponentHydrator; }) => Component<unknown, unknown> | void",
+                        "type": "(data: MountData<Extract<K, string>>) => Component<any, any> | void",
                         "description": "Creates the instance of one hydration entry and returns it."
                     }
                 ],
@@ -1293,16 +916,131 @@
             }
         ]
     },
+    "NestedComponentEntry": {
+        "kind": "interface",
+        "name": "NestedComponentEntry",
+        "summary": "A root component PHP rendered inside a `ui:template`.",
+        "members": [
+            {
+                "name": "name",
+                "type": "string",
+                "description": "The nested component's own hydration registry key, \"namespace:baseName\" (e.g. \"primitives:numberInput\") - a single opaque, round-tripped string, never parsed/indexed as an object path the way `hydrationData`/`componentInstances` are."
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "description": "Its bare root id, without a namespace prefix."
+            }
+        ]
+    },
     "normalizeProps": {
         "kind": "external",
         "name": "normalizeProps",
-        "package": "@zag-js/vanilla"
+        "package": "html-primitives"
+    },
+    "PartFunctions": {
+        "kind": "type",
+        "name": "PartFunctions",
+        "summary": "The `parts` of a component: one function around the getter of a part, typed by Zag's api. It runs on every render and returns the props to spread, usually those of `next()` with changes. A `children` string or number becomes the text of the element, never HTML. A name that is no part of the component is an element of your own, marked like a part.",
+        "examples": [
+            {
+                "language": "ts",
+                "code": "new NavigationMenu({\n    ...props,\n    parts: {\n        link: ({ args, next }) => next({ current: args.value === location.pathname }),\n    },\n});"
+            }
+        ],
+        "declaration": "type PartFunctions<Api> = { [P in PartName<Api> | (string & {})]?: (context: PartContext<Api, GetterArgs<Api, P & string>>) => Attrs; }"
+    },
+    "PartOwner": {
+        "kind": "interface",
+        "name": "PartOwner",
+        "summary": "What has parts, and finds one by any name: every component after `init()`, and the data a `mountAll()` or `mount()` callback gets. On a primitive, TypeScript only accepts the parts of that primitive in `part()`, so a class that extends one finds a part you added through this type.",
+        "examples": [
+            {
+                "language": "typescript",
+                "code": "class SearchCombobox extends Combobox {\n    render() {\n        super.render();\n        const status = (this as PartOwner).part('statusText');\n    }\n}"
+            }
+        ],
+        "members": [
+            {
+                "name": "id",
+                "type": "string",
+                "readonly": true,
+                "description": "The `id` of the instance."
+            },
+            {
+                "name": "getName",
+                "type": "() => string",
+                "description": "The camelCase name of the component, without a namespace."
+            },
+            {
+                "name": "part",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T | null",
+                "description": "The first element of a part of the instance, or `null`."
+            },
+            {
+                "name": "parts",
+                "type": "<T extends Element = HTMLElement>(name: string, parent?: ParentNode) => T[]",
+                "description": "Every element of a part of the instance, see `part()`."
+            },
+            {
+                "name": "selector",
+                "type": "(name: string) => string",
+                "description": "The CSS selector of a part of the instance, for `closest()` and `matches()`."
+            }
+        ]
     },
     "PlaceholderValues": {
         "kind": "type",
         "name": "PlaceholderValues",
         "summary": "What a `%placeholder%` of a translation can be filled with.",
         "declaration": "type PlaceholderValues = Record<string, string | number | null | undefined>"
+    },
+    "provide": {
+        "kind": "function",
+        "name": "provide",
+        "summary": "Gives `value` to every component inside `el` that injects `key`, see `inject()`.",
+        "signatures": [
+            {
+                "signature": "provide<T>(el: Element, key: string, value: T): Provision<T>",
+                "params": [
+                    {
+                        "name": "el",
+                        "type": "Element",
+                        "description": "The element whose descendants get the value, e.g. the root of a Field."
+                    },
+                    {
+                        "name": "key",
+                        "type": "string",
+                        "description": "What the value is, e.g. `field`."
+                    },
+                    {
+                        "name": "value",
+                        "type": "T",
+                        "description": "The value."
+                    }
+                ],
+                "returns": {
+                    "type": "Provision<T>"
+                }
+            }
+        ]
+    },
+    "Provision": {
+        "kind": "interface",
+        "name": "Provision",
+        "summary": "What `provide()` returns.",
+        "members": [
+            {
+                "name": "update",
+                "type": "(value: T) => void",
+                "description": "Hands a new value to every component inside that took the previous one."
+            },
+            {
+                "name": "remove",
+                "type": "() => void",
+                "description": "Takes the value back: the components inside get the next provider around them, or none."
+            }
+        ]
     },
     "registerClientPropConverters": {
         "kind": "function",
@@ -1423,6 +1161,37 @@
             }
         ]
     },
+    "syncEmptyValueInput": {
+        "kind": "function",
+        "name": "syncEmptyValueInput",
+        "summary": "Disables the empty-value input (`<ui:emptyValueInput />`) of a control while the control has a value or is disabled, so the form data holds the value or the empty one, never both. It also keeps its name, `data-empty-value` and form on those of the control, which a renamed field or an `updateProps()` changes. Call it from `render()`.",
+        "signatures": [
+            {
+                "signature": "syncEmptyValueInput(component: Component<any, any>, hasValue: boolean, disabled?: boolean): void",
+                "params": [
+                    {
+                        "name": "component",
+                        "type": "Component<any, any>",
+                        "description": "The control."
+                    },
+                    {
+                        "name": "hasValue",
+                        "type": "boolean",
+                        "description": "Whether the control holds a value right now."
+                    },
+                    {
+                        "name": "disabled",
+                        "type": "boolean",
+                        "optional": true,
+                        "description": "Whether the control is disabled, which disables the input as well."
+                    }
+                ],
+                "returns": {
+                    "type": "void"
+                }
+            }
+        ]
+    },
     "Template": {
         "kind": "class",
         "name": "Template",
@@ -1430,9 +1199,9 @@
         "declaration": "class Template extends DocumentFragment",
         "constructorParams": [
             {
-                "name": "hydrator",
-                "type": "ComponentHydrator",
-                "description": "The hydrator of the component that owns the `<template>`."
+                "name": "owner",
+                "type": "PartOwner",
+                "description": "The component that owns the `<template>`, or the data of its mount callback."
             },
             {
                 "name": "part",
@@ -1457,11 +1226,11 @@
         ],
         "methods": [
             {
-                "name": "query",
+                "name": "part",
                 "summary": "Finds the first element of `part` inside the clone.",
                 "signatures": [
                     {
-                        "signature": "query<T extends Element = HTMLElement>(part: string): T | null",
+                        "signature": "part<T extends Element = HTMLElement>(part: string): T | null",
                         "params": [
                             {
                                 "name": "part",
@@ -1473,14 +1242,14 @@
                         }
                     }
                 ],
-                "title": "query()"
+                "title": "part()"
             },
             {
-                "name": "queryAll",
+                "name": "parts",
                 "summary": "Finds every element of `part` inside the clone.",
                 "signatures": [
                     {
-                        "signature": "queryAll<T extends Element = HTMLElement>(part: string): T[]",
+                        "signature": "parts<T extends Element = HTMLElement>(part: string): T[]",
                         "params": [
                             {
                                 "name": "part",
@@ -1492,7 +1261,7 @@
                         }
                     }
                 ],
-                "title": "queryAll()"
+                "title": "parts()"
             }
         ]
     },
@@ -1511,7 +1280,7 @@
                 "name": "attributes",
                 "type": "Record<string, boolean | string>",
                 "optional": true,
-                "description": "Data attributes to set next to `value`, on the same elements. A boolean toggles a bare `data-x` attribute, `{ disabled: true }` sets `data-disabled` and `false` removes it. A string sets `data-x=\"value\"`. Only has an effect together with `value`."
+                "description": "Data attributes to set next to `value`, on the same elements. A boolean toggles a bare `data-x` attribute, `{ disabled: true }` sets `data-disabled` and `false` removes it. A string sets `data-x=\"value\"`. Only has an effect together with `value`. They are for your CSS: what a primitive passes to Zag for an item, such as `disabled`, is in its hydration data."
             }
         ]
     },
@@ -1540,6 +1309,424 @@
                 "returns": {
                     "type": "string"
                 }
+            }
+        ]
+    },
+    "ZagComponent": {
+        "kind": "class",
+        "name": "ZagComponent",
+        "summary": "A component that runs a Zag machine. Its `render()` spreads the props of every part, one per `get<Part>Props` getter of the api, onto the elements of that part. Create one with `defineComponent()`, and subclass it to change what a part gets.",
+        "declaration": "class ZagComponent<Props extends BaseProps = any, Api = any, Part extends string = string> extends Component<Props, Api, Part>",
+        "constructorParams": [
+            {
+                "name": "props",
+                "type": "Props & { parts?: PartFunctions<Api> }",
+                "description": "The props of the machine, and `parts` to change what its parts get, see `PartFunctions`."
+            },
+            {
+                "name": "options",
+                "type": "ComponentOptions",
+                "optional": true
+            }
+        ],
+        "properties": [
+            {
+                "name": "static zag",
+                "type": "ZagModule",
+                "description": "The Zag package the component runs."
+            },
+            {
+                "name": "static keys",
+                "type": "Record<string, string[] | undefined>",
+                "description": "The keys of its parts beyond `value` and `index`, see `PartKeys`."
+            },
+            {
+                "name": "static texts",
+                "type": "Record< string, ((api: any, args: Record<string, unknown>) => string) | undefined >",
+                "description": "The texts of its parts, see `PartTexts`."
+            },
+            {
+                "name": "static lists",
+                "type": "Record<string, ListOf<any>>",
+                "description": "The lists of parts it derives, see `ListOf`."
+            },
+            {
+                "name": "static control",
+                "type": "string",
+                "optional": true,
+                "description": "The part a surrounding Field labels and describes, see `DefineComponentOptions.control`."
+            },
+            {
+                "name": "static propTypes",
+                "type": "Record<string, string>",
+                "optional": true,
+                "description": "The types of its props for the contract, see `DefineComponentOptions.propTypes`."
+            },
+            {
+                "name": "static templates",
+                "type": "string[]",
+                "optional": true,
+                "description": "The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template renders inside a `<template>` for it, see `contract.json`."
+            },
+            {
+                "name": "zag",
+                "type": "ZagModule",
+                "readonly": true,
+                "description": "The Zag package of the class."
+            }
+        ],
+        "methods": [
+            {
+                "name": "initMachine",
+                "summary": "Builds the machine of the Zag package, with the props of a Field around it as a source.",
+                "signatures": [
+                    {
+                        "signature": "initMachine(props: Props & { id: string }): Machine<any>",
+                        "params": [
+                            {
+                                "name": "props",
+                                "type": "Props & { id: string }"
+                            }
+                        ],
+                        "returns": {
+                            "type": "Machine<any>"
+                        }
+                    }
+                ],
+                "title": "initMachine()"
+            },
+            {
+                "name": "fieldContext",
+                "summary": "What the components inside this one take from it, for a Field or a group: implement it, and `init()` provides it to them, again on every change, see `FieldContext`.",
+                "signatures": [
+                    {
+                        "signature": "fieldContext(): FieldContext",
+                        "returns": {
+                            "type": "FieldContext"
+                        }
+                    }
+                ],
+                "title": "fieldContext()"
+            },
+            {
+                "name": "fieldConstraint",
+                "summary": "A rule of the value only this component knows, such as a soft `maxLength`, which the Field around it runs on every validation: implement it for a control with one, see `FieldContext.constrain`.",
+                "signatures": [
+                    {
+                        "signature": "fieldConstraint(): ((value: string) => unknown) | undefined",
+                        "returns": {
+                            "type": "((value: string) => unknown) | undefined"
+                        }
+                    }
+                ],
+                "title": "fieldConstraint()"
+            },
+            {
+                "name": "init",
+                "summary": "Builds, renders and starts the component, see `Component.init()`, and joins its Field.",
+                "signatures": [
+                    {
+                        "signature": "init(): this",
+                        "returns": {
+                            "type": "this"
+                        }
+                    }
+                ],
+                "title": "init()"
+            },
+            {
+                "name": "updateProps",
+                "summary": "Changes props at runtime. Only the ones you pass change, and win over those of a Field.",
+                "signatures": [
+                    {
+                        "signature": "updateProps(newProps: Partial<Props>): void",
+                        "params": [
+                            {
+                                "name": "newProps",
+                                "type": "Partial<Props>"
+                            }
+                        ],
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "updateProps()"
+            },
+            {
+                "name": "destroy",
+                "summary": "Stops the machine and leaves the Field around it.",
+                "signatures": [
+                    {
+                        "signature": "destroy(): void",
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "destroy()"
+            },
+            {
+                "name": "initApi",
+                "summary": "Connects the machine with the `connect` of the Zag package.",
+                "signatures": [
+                    {
+                        "signature": "initApi(): Api",
+                        "returns": {
+                            "type": "Api"
+                        }
+                    }
+                ],
+                "title": "initApi()"
+            },
+            {
+                "name": "render",
+                "summary": "Renders the lists, then spreads the props of every part onto its elements.",
+                "signatures": [
+                    {
+                        "signature": "render(): void",
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "render()"
+            },
+            {
+                "name": "renderPart",
+                "summary": "Renders one element of a part: its props, with what `parts` makes of them, and its text. A component that renders a part itself calls it, so `parts` reaches that part too.",
+                "signatures": [
+                    {
+                        "signature": "renderPart(part: string, args: Record<string, unknown>, el: HTMLElement, defaults?: PartDefaults): void",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The name of the part, e.g. `itemTrigger`."
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>",
+                                "description": "The arguments of its getter."
+                            },
+                            {
+                                "name": "el",
+                                "type": "HTMLElement",
+                                "description": "The element."
+                            },
+                            {
+                                "name": "defaults",
+                                "type": "PartDefaults",
+                                "optional": true,
+                                "description": "What the component adds to the getter."
+                            }
+                        ],
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "renderPart()"
+            },
+            {
+                "name": "resolvePart",
+                "summary": "What `part` gets for `args`, in the browser and, without `el`, on the server: the props of `getPartProps()` with what `parts` makes of them, and the text.",
+                "signatures": [
+                    {
+                        "signature": "resolvePart(part: string, args: Record<string, unknown>, el?: HTMLElement, defaults?: PartDefaults): { props: Attrs; text?: string } | undefined",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>"
+                            },
+                            {
+                                "name": "el",
+                                "type": "HTMLElement",
+                                "optional": true
+                            },
+                            {
+                                "name": "defaults",
+                                "type": "PartDefaults",
+                                "optional": true,
+                                "default": "{}"
+                            }
+                        ],
+                        "returns": {
+                            "type": "{ props: Attrs; text?: string } | undefined",
+                            "description": "`undefined` for a part without a getter that nothing else gives props or a text."
+                        }
+                    }
+                ],
+                "title": "resolvePart()"
+            },
+            {
+                "name": "textOf",
+                "summary": "The text of `part`, for a part that declares one, see `PartTexts`.",
+                "signatures": [
+                    {
+                        "signature": "textOf(part: string, args?: Record<string, unknown>): string | undefined",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The name of the part, e.g. `valueText`."
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>",
+                                "optional": true,
+                                "default": "{}"
+                            }
+                        ],
+                        "returns": {
+                            "type": "string | undefined"
+                        }
+                    }
+                ],
+                "title": "textOf()"
+            },
+            {
+                "name": "renderLists",
+                "summary": "Makes every list of the component hold one element per entry, see `ListOf` and `repeat()`. `render()` calls it first, so the getters then reach every element of a list.",
+                "signatures": [
+                    {
+                        "signature": "renderLists(): void",
+                        "returns": {
+                            "type": "void"
+                        }
+                    }
+                ],
+                "title": "renderLists()"
+            },
+            {
+                "name": "getPartArgs",
+                "summary": "The arguments the getter of `part` gets for `el`: each of its keys from the `data-<key>` of the element, or of the closest part of this instance around it, which is how an item passes its value to its trigger. With a value come the other arguments the server recorded for it. Override it only for a part whose arguments come from somewhere else, or to return `null` for an element this instance leaves alone.",
+                "signatures": [
+                    {
+                        "signature": "getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The name of the part, e.g. `itemTrigger`."
+                            },
+                            {
+                                "name": "el",
+                                "type": "HTMLElement",
+                                "description": "The element of the part."
+                            }
+                        ],
+                        "returns": {
+                            "type": "Record<string, unknown> | null"
+                        }
+                    }
+                ],
+                "title": "getPartArgs()"
+            },
+            {
+                "name": "getPartProps",
+                "summary": "The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change what a part of your component gets, in the browser and in `ssr()` alike. It runs before the props reach the element, on every render, so nothing is written twice. To change a part of one instance, pass `parts` instead, see `PartFunctions`.",
+                "examples": [
+                    {
+                        "language": "ts",
+                        "code": "class HoverTabs extends Tabs {\n    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {\n        const props = super.getPartProps(part, args, el);\n        if (part !== 'trigger' || !props) return props;\n        return mergeProps(props, { onPointerEnter: () => this.api.setValue(String(args.value)) });\n    }\n}"
+                    }
+                ],
+                "signatures": [
+                    {
+                        "signature": "getPartProps(part: string, args: Record<string, unknown>, _el?: HTMLElement): Attrs | undefined",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string",
+                                "description": "The name of the getter, e.g. `itemTrigger` for `getItemTriggerProps()`."
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>",
+                                "description": "The arguments of the getter."
+                            },
+                            {
+                                "name": "_el",
+                                "type": "HTMLElement",
+                                "optional": true
+                            }
+                        ],
+                        "returns": {
+                            "type": "Attrs | undefined",
+                            "description": "The props, or `undefined` for a part without a getter."
+                        }
+                    }
+                ],
+                "title": "getPartProps()"
+            },
+            {
+                "name": "ssrPartProps",
+                "summary": "The props the server writes for `part`. Same as `getPartProps()`, override it only when the client renders a part with more than its own machine (Accordion's item content).",
+                "signatures": [
+                    {
+                        "signature": "ssrPartProps(part: string, args: Record<string, unknown>): Attrs | undefined",
+                        "params": [
+                            {
+                                "name": "part",
+                                "type": "string"
+                            },
+                            {
+                                "name": "args",
+                                "type": "Record<string, unknown>"
+                            }
+                        ],
+                        "returns": {
+                            "type": "Attrs | undefined"
+                        }
+                    }
+                ],
+                "title": "ssrPartProps()"
+            },
+            {
+                "name": "ssr",
+                "summary": "Renders an instance on the server: registers its props with `collector` and returns the attributes of every part, to spread on your own elements.",
+                "examples": [
+                    {
+                        "language": "astro",
+                        "code": "---\nconst tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'one' });\n---\n<div {...tabs.root()}>\n    <button {...tabs.trigger({ value: 'one' })}>One</button>\n</div>"
+                    }
+                ],
+                "signatures": [
+                    {
+                        "signature": "ssr<C extends ZagComponent<any, any>, const Own extends string = never>(this: ComponentClass<C>, collector: Collector, props: Partial<PropsOf<C>>, options?: SsrOptions<Own, ApiOf<C>>): SsrResult<ApiOf<C>, PartOf<C> | Own>",
+                        "params": [
+                            {
+                                "name": "this",
+                                "type": "ComponentClass<C>"
+                            },
+                            {
+                                "name": "collector",
+                                "type": "Collector",
+                                "description": "Collects the hydration data of the page, see `createCollector()`."
+                            },
+                            {
+                                "name": "props",
+                                "type": "Partial<PropsOf<C>>",
+                                "description": "The props of the machine. Without `id`, the collector makes one."
+                            },
+                            {
+                                "name": "options",
+                                "type": "SsrOptions<Own, ApiOf<C>>",
+                                "optional": true,
+                                "description": "How the client treats the instance, e.g. `{ stencil: true }` inside a `<template>`."
+                            }
+                        ],
+                        "returns": {
+                            "type": "SsrResult<ApiOf<C>, PartOf<C> | Own>"
+                        }
+                    }
+                ],
+                "title": "static ssr()"
             }
         ]
     }

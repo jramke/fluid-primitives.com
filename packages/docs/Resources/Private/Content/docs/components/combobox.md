@@ -100,7 +100,7 @@ Fetch matching items from a server-side search endpoint as people type. Type a c
 
 Write the item markup once inside a [`ui:template`](/docs/viewhelpers/template) block and pass the endpoint as `searchUrl`. The entry file queries it, clones the template for every result and rebuilds the collection. `combobox.item`, `combobox.itemText` and `combobox.itemIndicator` detect the template on their own, so they take no `value`. `collection` is optional when no items are known up front.
 
-`combobox.empty` shows whenever no item is rendered: before the first query, while a request runs, after an error and for a query without matches. Its content is yours to update, here a spinner and a status text. They are slot content, so their `ui:ref` takes `context: 'combobox'`, as in `{ui:ref(name: 'statusSpinner', context: 'combobox')}`.
+`combobox.empty` shows whenever no item is rendered: before the first query, while a request runs, after an error and for a query without matches. Its content is yours to update, here a spinner and a status text. They are slot content, so their `ui:part` takes `context: 'combobox'`, as in `{ui:part(name: 'statusSpinner', context: 'combobox')}`.
 
 The demo sends the query with [`extbase.post()`](/docs/client-utilities/extbase), fetches with [`AsyncList`](/docs/client-utilities/async-list) and delays the spinner with a [`DelayedIndicator`](/docs/client-utilities/delayed-indicator) to avoid flicker on fast responses.
 
