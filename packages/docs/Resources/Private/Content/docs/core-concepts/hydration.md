@@ -111,7 +111,7 @@ The second block is Fluid's own, with the globals and the components inside of t
 
 A page from the page cache has another component block for the content of an uncached plugin (`USER_INT`). The library reads every block the first time `mountAll()`, `getHydrationData()` or another of its functions needs the data, and removes it from the page. A block that arrives later, in the `<head>` of a page Turbo Drive swaps in, is read and removed the same way. The blocks are data, so a Content-Security-Policy lets them through without a nonce.
 
-Once they are read, `getHydrationData('ui:accordion')` returns the data of a component and `getComponentInstance('ui:accordion', rootId)` a mounted instance. In a Vite dev server, `window.htmlPrimitives` holds both for the browser console, and the console warns when a component looked different before it mounted: your template then misses a state the client writes.
+Once they are read, `getHydrationData('ui:accordion')` returns the data of a component and `getComponentInstance('ui:accordion', rootId)` a mounted instance. In [debug mode](/docs/client-utilities/globals#content-debug-mode), `window.htmlPrimitives` holds both for the browser console, and the console warns when a component looked different before it mounted: your template then misses a state the client writes.
 
 ### Globals
 

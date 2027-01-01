@@ -41,6 +41,16 @@ function getGlobals(): FluidPrimitivesGlobals | null;
 
 Returns the whole `globals` object, or `null` when the page has no hydration data. That is the case on a page where no component hydrates and no template reads a global, see [Hydration](/docs/core-concepts/hydration#content-globals). In entry code that can run on such a page, recommended: read with `getGlobal()` and a fallback.
 
+## Debug mode
+
+The `debug` global is `true` in the Development application context. It turns on everything that helps you while you develop:
+
+- The console warns you when a component looked different before it hydrated, with the part and the attribute. In most cases a template leaves out a state such as `hidden`.
+- `window.htmlPrimitives` holds the hydration data and the running instances, to inspect them in the console.
+- `devWarn()` prints.
+
+It works the same with the Vite dev server and with built assets. To turn it on for a staging site, override `getDebug()` in your [global context](/docs/core-concepts/context#content-global-context). Keep it off in production: `window.htmlPrimitives` shows the state of every component to any script on the page.
+
 ## devWarn
 
 ```typescript
@@ -49,4 +59,4 @@ import { devWarn, isDebug } from 'fluid-primitives';
 devWarn('Missing data-id on the lightbox trigger', element);
 ```
 
-`devWarn()` prints a `console.warn` prefixed with `[fluid-primitives]`, but only when the `debug` global is `true`, which is the case in the Development application context. `isDebug()` returns that flag. Use them in your own entry files for checks that production pages should skip.
+`devWarn()` prints a `console.warn` prefixed with `[fluid-primitives]`, but only in [debug mode](#content-debug-mode). `isDebug()` returns the `debug` global. Use them in your own entry files for checks that production pages should skip.
