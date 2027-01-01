@@ -1001,8 +1001,8 @@
     "PlaceholderValues": {
         "kind": "type",
         "name": "PlaceholderValues",
-        "summary": "What a `%placeholder%` of a translation can be filled with.",
-        "declaration": "type PlaceholderValues = Record<string, string | number | null | undefined>"
+        "summary": "What the `%placeholders%` of a text can be filled with.",
+        "declaration": "type PlaceholderValues = Record<string, unknown>"
     },
     "provide": {
         "kind": "function",
@@ -1072,40 +1072,6 @@
                 ],
                 "returns": {
                     "type": "void"
-                }
-            }
-        ]
-    },
-    "resolveTranslations": {
-        "kind": "function",
-        "name": "resolveTranslations",
-        "summary": "Turns the texts of a `translations` prop into what a machine takes. Fluid can't author a callback, so a template writes a text with `%placeholders%` for each translation that a machine wants as a function, while a client script passes the function itself. Both end up as the same function here.\n\nEvery key of `functions` becomes a function: a text is filled with the placeholder values `functions` derives from the details the machine calls it with, a function is kept as it is. Every other key stays a text. Anything else, such as `false`, is left out, so the machine falls back to its own default.",
-        "examples": [
-            {
-                "language": "typescript",
-                "code": "resolveTranslations(\n    { itemLabel: 'Page %page% of %totalPages%', rootLabel: 'Pages' },\n    { itemLabel: (details: { page: number; totalPages: number }) => ({ ...details }) }\n);\n// { itemLabel: ({ page, totalPages }) => `Page ${page} of ${totalPages}`, rootLabel: 'Pages' }"
-            }
-        ],
-        "signatures": [
-            {
-                "signature": "resolveTranslations<T = Record<string, unknown>>(translations: Record<string, unknown> | undefined, functions?: Record<string, (details: any) => PlaceholderValues>): T | undefined",
-                "params": [
-                    {
-                        "name": "translations",
-                        "type": "Record<string, unknown> | undefined",
-                        "description": "The `translations` prop as it arrives, or `undefined`."
-                    },
-                    {
-                        "name": "functions",
-                        "type": "Record<string, (details: any) => PlaceholderValues>",
-                        "optional": true,
-                        "default": "{}",
-                        "description": "The keys that are functions in the machine, each with what fills its placeholders."
-                    }
-                ],
-                "returns": {
-                    "type": "T | undefined",
-                    "description": "The translations for the machine, or `undefined` without any."
                 }
             }
         ]
@@ -1312,10 +1278,48 @@
             }
         ]
     },
+    "translation": {
+        "kind": "function",
+        "name": "translation",
+        "summary": "The rule for a translation a machine wants as a function, which JSON cannot carry: it is given as a text with `%placeholders%` instead, or as one text per case. A function is kept.",
+        "examples": [
+            {
+                "language": "ts",
+                "code": "defineComponent('playlist', playlist, {\n    translations: {\n        // '%count% songs' or { one: '%count% song', other: '%count% songs' }\n        total: translation((count: number) => ({ count }), count => count),\n    },\n});"
+            }
+        ],
+        "signatures": [
+            {
+                "signature": "translation<Args extends any[], Case extends string | number = never>(values: ((...args: Args) => PlaceholderValues) | null, caseOf?: (...args: Args) => Case): TranslationRule<string | ([Case] extends [never] ? never : CaseTexts<CaseName<Case>>), Args>",
+                "params": [
+                    {
+                        "name": "values",
+                        "type": "((...args: Args) => PlaceholderValues) | null",
+                        "description": "What fills the placeholders, from the arguments the machine calls the function with. `null` for a text that has none."
+                    },
+                    {
+                        "name": "caseOf",
+                        "type": "(...args: Args) => Case",
+                        "optional": true,
+                        "description": "Which of several texts to take. A number picks its plural form, `one` or `other` in English."
+                    }
+                ],
+                "returns": {
+                    "type": "TranslationRule<string | ([Case] extends [never] ? never : CaseTexts<CaseName<Case>>), Args>"
+                }
+            }
+        ]
+    },
+    "TranslationRule": {
+        "kind": "type",
+        "name": "TranslationRule",
+        "summary": "Makes the function a machine wants for a translation from the text it was given as, see `translation()`. `locale` is the prop of the component, if it has one.",
+        "declaration": "type TranslationRule<Text, Args extends any[], Result = string> = (text: Text, locale?: string) => (...args: Args) => Result"
+    },
     "TranslationText": {
         "kind": "type",
         "name": "TranslationText",
-        "summary": "A translation as a template author or a client script writes it: a text with `%placeholders%` for what is only known when the text is shown, or a function that builds the text from the same details.",
+        "summary": "A text, or a function that builds it from the details: `%name%` in a text is replaced by the detail `name`.",
         "declaration": "type TranslationText<TDetails> = string | ((details: TDetails) => string)"
     },
     "uid": {
@@ -1339,6 +1343,12 @@
                 }
             }
         ]
+    },
+    "WithTexts": {
+        "kind": "type",
+        "name": "WithTexts",
+        "summary": "Props whose `translations` also take what the rules make a function from.",
+        "declaration": "type WithTexts<Props, Rules> = [keyof Rules] extends [never] ? Props : Omit<Props, 'translations'> & { translations?: TextsOf< NonNullable<Props extends { translations?: infer T } ? T : never>, Rules >; }"
     },
     "ZagComponent": {
         "kind": "class",

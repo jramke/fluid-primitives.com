@@ -51,6 +51,7 @@ A text that depends on a state can be one text per case. Cases you leave out kee
 | Select        | `itemAnnouncement`  | `selected`, `other` | `%label%`, `%value%`     |
 | Combobox      | `resultsCount`      | plural forms        | `%count%`                |
 | FileUpload    | `filesAdded`        | plural forms        | `%fileNames%`, `%count%` |
+| Pagination    | `itemLabel`         | `last`, `other`     | `%page%`, `%totalPages%` |
 
 The plural forms are those of the `lang` of your `<html>`: `one` and `other` in English and German, also `few` and `many` in Polish. A form without a text takes `other`, so write that one too. Write the number as `%count%` in every form, `one` covers 21 and 31 too in some languages.
 
@@ -58,21 +59,35 @@ A single text, `triggerLabel: 'Copy the code'`, covers every case.
 
 ## Build a component with translations
 
-Pass the `translations` prop and the keys that are functions to `resolveTranslations()`. Each key lists what fills its placeholders from the details the machine calls it with. Keys that are not listed stay texts, anything else is left out so the machine keeps its default.
+Describe each translation the machine wants as a function with `translation()`, and pass them to `defineComponent()`. The prop then takes a text or a function:
 
 ```typescript
-import { resolveTranslations } from 'fluid-primitives';
+import * as playlist from './playlist';
+import { defineComponent, translation } from 'fluid-primitives';
 
-const translations = resolveTranslations(props.translations, {
-    itemLabel: (details: { page: number; totalPages: number }) => ({ ...details }),
-});
+export class Playlist extends defineComponent('playlist', playlist, {
+    translations: {
+        // '%count% songs' or {one: '%count% song', other: '%count% songs'}
+        total: translation(
+            (count: number) => ({ count }),
+            count => count
+        ),
+        toggle: translation(null, (playing: boolean) => (playing ? 'playing' : 'paused')),
+    },
+}) {}
 ```
+
+The first function returns the values of the placeholders, `null` if there are none. The second one picks the case and is optional, a number stands for its plural form. A class that extends `ZagComponent` has them as `static translations`. If it overrides `transformProps()`, call `super.transformProps()` in it.
+
+A class that extends `Component` calls the result itself: `total('%count% songs')` is the function for the machine.
+
+In PHP, `HasTranslationsTrait` puts the `translations` prop over the texts of your language file, and its `translationOfCase()` returns the text of a case for the first render.
 
 Use `fillPlaceholders()` where you build the text yourself. A placeholder without a value stays as written.
 
 ## API Reference
 
-{% component: "ui:apiReference", arguments: { "symbol": "resolveTranslations" } %}
+{% component: "ui:apiReference", arguments: { "symbol": "translation" } %}
 
 {% component: "ui:apiReference", arguments: { "symbol": "fillPlaceholders" } %}
 

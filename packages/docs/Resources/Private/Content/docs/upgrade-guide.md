@@ -159,7 +159,7 @@ A label that depends on a state is one entry of `translations` with a text per s
 | PasswordInput `visibilityTriggerLabelHidden`, `visibilityTriggerLabelVisible` | `visibilityTrigger: {hidden: '...', visible: '...'}` |
 | Select `itemAnnouncement`, `itemAnnouncementSelected`                         | `itemAnnouncement: {other: '...', selected: '...'}`  |
 
-See [Translations](/docs/client-utilities/translations).
+`resolveTranslations()` is gone. Use `translation()` in a component of your own, see [Translations](/docs/client-utilities/translations).
 
 ### Call `init()` on every component
 
