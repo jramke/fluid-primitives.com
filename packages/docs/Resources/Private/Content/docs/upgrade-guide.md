@@ -192,4 +192,4 @@ Add the output to your `tsconfig.json` with a glob. A plain `"types.generated"` 
 ## Check the result
 
 - Run `typo3 fluid:analyze` and `tsc --noEmit`.
-- Open each page type in the Development context. `devWarn()` messages start with `[fluid-primitives]` and point at a mount without hydration data or a component mounted twice.
+- Open each page type in the Development context. The console names every part that looked different before its component hydrated, and every `mount()` without hydration data. These messages start with `[html-primitives]`, see [Debug mode](/docs/client-utilities/globals#content-debug-mode).

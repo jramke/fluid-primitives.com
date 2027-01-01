@@ -406,29 +406,6 @@
             }
         ]
     },
-    "devWarn": {
-        "kind": "function",
-        "name": "devWarn",
-        "summary": "Warns in the console, but only on a page rendered in the development context.",
-        "signatures": [
-            {
-                "signature": "devWarn(message: string, ...details: unknown[]): void",
-                "params": [
-                    {
-                        "name": "message",
-                        "type": "string"
-                    },
-                    {
-                        "name": "...details",
-                        "type": "unknown[]"
-                    }
-                ],
-                "returns": {
-                    "type": "void"
-                }
-            }
-        ]
-    },
     "extbase": {
         "kind": "object",
         "name": "extbase",
@@ -635,7 +612,7 @@
                 "name": "debug",
                 "type": "boolean",
                 "optional": true,
-                "description": "Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). Gates the client's dev-only warnings (`devWarn()`), which never run unless this is true. Nothing for a consumer to configure, and nothing is stripped from the production bundle either way."
+                "description": "Whether TYPO3's Application Context is development (see `GlobalContext::getDebug()`). It turns on the warnings of the library and the checks of html-primitives (its `debug()`), also in a production build."
             }
         ]
     },
@@ -804,19 +781,6 @@
                 "returns": {
                     "type": "() => void",
                     "description": "A function that stops listening."
-                }
-            }
-        ]
-    },
-    "isDebug": {
-        "kind": "function",
-        "name": "isDebug",
-        "summary": "Whether the server rendered the page in TYPO3's development context.",
-        "signatures": [
-            {
-                "signature": "isDebug(): boolean",
-                "returns": {
-                    "type": "boolean"
                 }
             }
         ]
